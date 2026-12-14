@@ -161,16 +161,26 @@ static inline int _swift_dispatch_block_testcancel(
   return dispatch_block_testcancel(block);
 }
 
+/* A work item's block carries its flags, and a release before iOS 8 reads none of them: apple-compat's calls submit a
+   block made with DISPATCH_BLOCK_BARRIER, or run a source's handler made so, as a barrier there, and are the calls
+   themselves where the release has dispatch_block_create. */
+void revenant_dispatch_async(dispatch_queue_t queue, __swift_shims_dispatch_block_t block);
+void revenant_dispatch_sync(dispatch_queue_t queue, __swift_shims_dispatch_block_t block);
+void revenant_dispatch_group_async(dispatch_group_t group, dispatch_queue_t queue, __swift_shims_dispatch_block_t block);
+void revenant_dispatch_group_notify(dispatch_group_t group, dispatch_queue_t queue, __swift_shims_dispatch_block_t block);
+void revenant_dispatch_after(dispatch_time_t when, dispatch_queue_t queue, __swift_shims_dispatch_block_t block);
+void revenant_dispatch_source_set_event_handler(dispatch_source_t source, __swift_shims_dispatch_block_t _Nullable block);
+
 static inline void _swift_dispatch_async(
     dispatch_queue_t queue,
     __swift_shims_dispatch_block_t block) {
-  dispatch_async(queue, block);
+  revenant_dispatch_async(queue, block);
 }
 
 static inline void _swift_dispatch_sync(
     dispatch_queue_t queue,
     __swift_shims_dispatch_block_t block) {
-  dispatch_sync(queue, block);
+  revenant_dispatch_sync(queue, block);
 }
 
 static inline void _swift_dispatch_barrier_async(
@@ -183,21 +193,21 @@ static inline void _swift_dispatch_group_async(
     dispatch_group_t group,
     dispatch_queue_t queue,
     __swift_shims_dispatch_block_t block) {
-  dispatch_group_async((dispatch_group_t)group, queue, block);
+  revenant_dispatch_group_async((dispatch_group_t)group, queue, block);
 }
 
 static inline void _swift_dispatch_group_notify(
     dispatch_group_t group,
     dispatch_queue_t queue,
     __swift_shims_dispatch_block_t block) {
-  dispatch_group_notify(group, queue, block);
+  revenant_dispatch_group_notify(group, queue, block);
 }
 
 static inline void _swift_dispatch_after(
     dispatch_time_t when,
     dispatch_queue_t queue,
     __swift_shims_dispatch_block_t block) {
-  dispatch_after(when, queue, block);
+  revenant_dispatch_after(when, queue, block);
 }
 
 
@@ -235,7 +245,7 @@ _swift_dispatch_data_apply(
 static inline void _swift_dispatch_source_set_event_handler(
     dispatch_source_t source,
     __swift_shims_dispatch_block_t _Nullable block) {
-  dispatch_source_set_event_handler(source, block);
+  revenant_dispatch_source_set_event_handler(source, block);
 }
 
 static inline void _swift_dispatch_source_set_cancel_handler(

@@ -196,7 +196,7 @@ extension DispatchQueue {
 	/// - parameter execute: The work item to be invoked on the queue.
 	/// - SeeAlso: `async(execute:)`
 	///
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public func sync(execute workItem: DispatchWorkItem) {
 		// _swift_dispatch_sync preserves the @convention(block) for
 		// work item blocks.
@@ -220,7 +220,7 @@ extension DispatchQueue {
 	/// - SeeAlso: `sync(execute:)`
 	///
 	///
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public func async(execute workItem: DispatchWorkItem) {
 		// _swift_dispatch_async preserves the @convention(block)
 		// for work item blocks.
@@ -236,7 +236,7 @@ extension DispatchQueue {
 	/// - parameter execute: The work item to be invoked on the queue.
 	/// - SeeAlso: `sync(execute:)`
 	///
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public func async(group: DispatchGroup, execute workItem: DispatchWorkItem) {
 		// _swift_dispatch_group_async preserves the @convention(block)
 		// for work item blocks.
@@ -278,7 +278,7 @@ extension DispatchQueue {
 		}
 
 		var block: @convention(block) () -> Void = work
-		if #available(macOS 10.10, iOS 8.0, *), (qos != .unspecified || !flags.isEmpty) {
+		if #available(macOS 10.10, *), (qos != .unspecified || !flags.isEmpty) {
 			let workItem = DispatchWorkItem(qos: qos, flags: flags, block: work)
 			block = workItem._block
 		}
@@ -317,7 +317,7 @@ extension DispatchQueue {
 		}
 	}
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	private func _syncHelper<T>(
 		fn: (DispatchWorkItem) -> Void,
 		flags: DispatchWorkItemFlags,
@@ -370,7 +370,7 @@ extension DispatchQueue {
 	public func sync<T>(flags: DispatchWorkItemFlags, execute work: () throws -> T) rethrows -> T {
 		if flags == .barrier {
 			return try self._syncHelper(fn: _syncBarrier, execute: work, rescue: { throw $0 })
-		} else if #available(macOS 10.10, iOS 8.0, *), !flags.isEmpty {
+		} else if #available(macOS 10.10, *), !flags.isEmpty {
 			return try self._syncHelper(fn: sync, flags: flags, execute: work, rescue: { throw $0 })
 		} else {
 			return try self._syncHelper(fn: sync, execute: work, rescue: { throw $0 })
@@ -400,7 +400,7 @@ extension DispatchQueue {
 		flags: DispatchWorkItemFlags = [],
 		execute work: @escaping @convention(block) () -> Void)
 	{
-		if #available(macOS 10.10, iOS 8.0, *), qos != .unspecified || !flags.isEmpty {
+		if #available(macOS 10.10, *), qos != .unspecified || !flags.isEmpty {
 			let item = DispatchWorkItem(qos: qos, flags: flags, block: work)
 			_swift_dispatch_after(deadline.rawValue, self, item._block)
 		} else {
@@ -431,7 +431,7 @@ extension DispatchQueue {
 		flags: DispatchWorkItemFlags = [],
 		execute work: @escaping @convention(block) () -> Void)
 	{
-		if #available(macOS 10.10, iOS 8.0, *), qos != .unspecified || !flags.isEmpty {
+		if #available(macOS 10.10, *), qos != .unspecified || !flags.isEmpty {
 			let item = DispatchWorkItem(qos: qos, flags: flags, block: work)
 			_swift_dispatch_after(wallDeadline.rawValue, self, item._block)
 		} else {
@@ -449,7 +449,7 @@ extension DispatchQueue {
 	/// - SeeAlso: `asyncAfter(deadline:qos:flags:execute:)`
 	/// - SeeAlso: `DispatchTime`
 	///
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public func asyncAfter(deadline: DispatchTime, execute: DispatchWorkItem) {
 		_swift_dispatch_after(deadline.rawValue, self, execute._block)
 	}
@@ -464,7 +464,7 @@ extension DispatchQueue {
 	/// - SeeAlso: `asyncAfter(wallDeadline:qos:flags:execute:)`
 	/// - SeeAlso: `DispatchTime`
 	///
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public func asyncAfter(wallDeadline: DispatchWallTime, execute: DispatchWorkItem) {
 		_swift_dispatch_after(wallDeadline.rawValue, self, execute._block)
 	}

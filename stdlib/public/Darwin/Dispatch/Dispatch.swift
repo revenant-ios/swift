@@ -134,7 +134,7 @@ public enum DispatchTimeoutResult {
 
 extension DispatchGroup {
 	public func notify(qos: DispatchQoS = .unspecified, flags: DispatchWorkItemFlags = [], queue: DispatchQueue, execute work: @escaping @convention(block) () -> Void) {
-		if #available(macOS 10.10, iOS 8.0, *), qos != .unspecified || !flags.isEmpty {
+		if #available(macOS 10.10, *), qos != .unspecified || !flags.isEmpty {
 			let item = DispatchWorkItem(qos: qos, flags: flags, block: work)
 			_swift_dispatch_group_notify(self, queue, item._block)
 		} else {
@@ -142,7 +142,7 @@ extension DispatchGroup {
 		}
 	}
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public func notify(queue: DispatchQueue, work: DispatchWorkItem) {
 		_swift_dispatch_group_notify(self, queue, work._block)
 	}
