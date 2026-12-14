@@ -903,7 +903,7 @@ AvailabilityRange AvailabilityInference::inferForType(Type t) {
 AvailabilityRange ASTContext::getSwiftFutureAvailability() const {
   auto target = LangOpts.Target;
 
-  if (LangOpts.BundledSwiftRuntime)
+  if (LangOpts.CurrentSwiftRuntime)
     return AvailabilityRange::alwaysAvailable();
 
   auto getFutureAvailabilityRange = []() -> AvailabilityRange {
@@ -927,7 +927,7 @@ AvailabilityRange ASTContext::getSwiftAvailability(unsigned major,
                                                    unsigned minor) const {
   auto target = LangOpts.Target;
 
-  if (LangOpts.BundledSwiftRuntime)
+  if (LangOpts.CurrentSwiftRuntime)
     return AvailabilityRange::alwaysAvailable();
 
   // Deal with special cases for Swift 5.3 and lower

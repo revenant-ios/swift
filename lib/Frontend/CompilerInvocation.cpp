@@ -1180,7 +1180,7 @@ static bool ParseLangArgs(LangOptions &Opts, ArgList &Args,
 
   Opts.DisableAvailabilityChecking |=
       Args.hasArg(OPT_disable_availability_checking);
-  Opts.BundledSwiftRuntime |= Args.hasArg(OPT_bundled_swift_runtime);
+  Opts.CurrentSwiftRuntime |= Args.hasArg(OPT_current_swift_runtime);
   if (Args.hasArg(OPT_check_api_availability_only))
     Diags.diagnose(SourceLoc(), diag::warn_flag_deprecated,
                    "-check-api-availability-only");
