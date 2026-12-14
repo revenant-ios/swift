@@ -248,6 +248,7 @@ extension Mirror {
   /// its mirror represents ancestor classes by initializing the mirror
   /// with an `AncestorRepresentation`. This setting has no effect on mirrors
   /// reflecting value type instances.
+  @nonexhaustive
   public enum AncestorRepresentation {
 
     /// Generates a default mirror for all ancestor classes.
@@ -310,6 +311,7 @@ extension Mirror {
   /// Playgrounds and the debugger will show a representation similar
   /// to the one used for instances of the kind indicated by the
   /// `DisplayStyle` case name when the mirror is used for display.
+  @nonexhaustive
   public enum DisplayStyle: Sendable {
     case `struct`, `class`, `enum`, tuple, optional, collection
     case dictionary, `set`
