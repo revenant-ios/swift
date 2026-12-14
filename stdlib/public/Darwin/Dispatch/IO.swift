@@ -12,6 +12,7 @@
 
 extension DispatchIO {
 
+	@nonexhaustive
 	public enum StreamType : UInt  {
 		case stream = 0
 		case random = 1

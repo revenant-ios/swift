@@ -20,6 +20,7 @@ public struct DispatchData : RandomAccessCollection, _ObjectiveCBridgeable {
 
 	public static let empty: DispatchData = DispatchData(data: _swift_dispatch_data_empty())
 
+	@nonexhaustive
 	public enum Deallocator {
 		/// Use `free`
 		case free

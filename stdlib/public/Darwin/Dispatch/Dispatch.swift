@@ -16,6 +16,7 @@
 /// dispatch_assert
 
 @available(macOS 10.12, *)
+@nonexhaustive
 public enum DispatchPredicate {
 	case onQueue(DispatchQueue)
 	case onQueueAsBarrier(DispatchQueue)
@@ -69,6 +70,7 @@ public struct DispatchQoS : Equatable {
 
 	public static let unspecified = DispatchQoS(qosClass: .unspecified, relativePriority: 0)
 
+	@nonexhaustive
 	public enum QoSClass {
 		@available(macOS 10.10, *)
 		case background

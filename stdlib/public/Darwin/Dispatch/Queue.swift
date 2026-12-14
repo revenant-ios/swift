@@ -46,6 +46,7 @@ extension DispatchQueue {
 		}
 	}
 
+	@nonexhaustive
 	public enum GlobalQueuePriority {
 		@available(macOS, deprecated: 10.10, message: "Use qos attributes instead")
 		@available(iOS, deprecated: 8.0, message: "Use qos attributes instead")
@@ -81,6 +82,7 @@ extension DispatchQueue {
 		}
 	}
 
+	@nonexhaustive
 	public enum AutoreleaseFrequency {
 		case inherit
 
