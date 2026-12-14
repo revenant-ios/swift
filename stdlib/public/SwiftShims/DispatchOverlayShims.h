@@ -20,6 +20,9 @@
 #define SWIFT_STDLIB_SHIMS_DISPATCHSHIMS_H
 
 #include <dispatch/dispatch.h>
+#if __APPLE__
+#include <sys/event.h>
+#endif
 
 #ifdef __OBJC__
 #define SWIFT_DISPATCH_RETURNS_RETAINED __attribute__((__ns_returns_retained__))
@@ -115,7 +118,24 @@ SWIFT_DISPATCH_WEAK_SOURCE_TYPE(DATA_REPLACE, _dispatch_source_type_data_replace
 #if __APPLE__
 SWIFT_DISPATCH_SOURCE_TYPE(MACH_SEND)
 SWIFT_DISPATCH_SOURCE_TYPE(MACH_RECV)
-SWIFT_DISPATCH_SOURCE_TYPE(MEMORYPRESSURE)
+
+/* The memory pressure source type, which iOS 8 brought. */
+SWIFT_DISPATCH_WEAK_SOURCE_TYPE(MEMORYPRESSURE, _dispatch_source_type_memorypressure)
+
+/* What reported memory pressure before it: libdispatch has exported this source type since iOS 4.3 and the SDK no longer
+   declares it, and the event is NOTE_VM_PRESSURE of <sys/event.h>. It is imported weakly and asked for only where the
+   type above is NULL. */
+extern const struct dispatch_source_type_s _dispatch_source_type_vm __attribute__((weak_import));
+
+static inline dispatch_source_type_t
+_swift_dispatch_source_type_VM(void) {
+  return &_dispatch_source_type_vm;
+}
+
+static inline unsigned long
+_swift_dispatch_vm_pressure(void) {
+  return NOTE_VM_PRESSURE;
+}
 SWIFT_DISPATCH_SOURCE_TYPE(PROC)
 SWIFT_DISPATCH_SOURCE_TYPE(VNODE)
 #endif
