@@ -2042,7 +2042,9 @@ checkWitnessAvailability(const ValueDecl *requirement, const ValueDecl *witness,
   flags |= AvailabilityConstraintFlag::
       AllowUniversallyUnavailableInCompatibleContexts;
 
-  return getAvailabilityConstraintsForDecl(witness, requiredContext, flags)
+  return getAvailabilityConstraintsForDecl(
+             witness, availabilityContextForReference(witness, requiredContext),
+             flags)
       .getPrimaryConstraint();
 }
 

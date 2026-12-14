@@ -247,6 +247,9 @@ std::optional<AvailabilityConstraint> getAvailabilityConstraintForDeclInDomain(
     AvailabilityDomain domain,
     AvailabilityConstraintFlags flags = std::nullopt);
 
+AvailabilityContext availabilityContextForReference(
+    const Decl *decl, const AvailabilityContext &context);
+
 /// Computes the set of constraints that indicate whether a decl is "runtime
 /// unavailable" (can never be reached at runtime) and adds the domain for each
 /// of those constraints to the \p domains vector.
