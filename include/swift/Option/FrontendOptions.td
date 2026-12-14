@@ -1368,6 +1368,12 @@ def target_sdk_version : Separate<["-"], "target-sdk-version">,
 def target_variant_sdk_version : Separate<["-"], "target-variant-sdk-version">,
   HelpText<"The version of target variant SDK used for compilation">;
 
+def application_availability_floor
+  : Separate<["-"], "application-availability-floor">,
+  MetaVarName<"<version>">, Flags<[FrontendOption, ModuleInterfaceOption]>,
+  HelpText<"Check references to declarations outside the system modules as "
+           "if the deployment target were at least this version">;
+
 def target_sdk_name : Separate<["-"], "target-sdk-name">,
   HelpText<"Canonical name of the target SDK used for compilation">;
 

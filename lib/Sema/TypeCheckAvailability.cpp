@@ -1723,7 +1723,8 @@ void swift::diagnoseOverrideOfUnavailableDecl(ValueDecl *override,
   // recomputing it.
   ExportContext where = ExportContext::forDeclSignature(override);
   auto constraint =
-      getAvailabilityConstraintsForDecl(base, where.getAvailability())
+      getAvailabilityConstraintsForDecl(
+          base, availabilityContextForReference(base, where.getAvailability()))
           .getPrimaryConstraint();
   if (!constraint)
     return;
@@ -1864,9 +1865,9 @@ swift::getUnsatisfiedAvailabilityConstraint(const Decl *decl,
     flags |= AvailabilityConstraintFlag::
         AllowUniversallyUnavailableInCompatibleContexts;
 
+  auto context = AvailabilityContext::forLocation(referenceLoc, referenceDC);
   return getAvailabilityConstraintsForDecl(
-             decl, AvailabilityContext::forLocation(referenceLoc, referenceDC),
-             flags)
+             decl, availabilityContextForReference(decl, context), flags)
       .getPrimaryConstraint();
 }
 
@@ -3078,7 +3079,8 @@ bool swift::diagnoseDeclAvailability(const ValueDecl *D, SourceRange R,
   auto &ctx = DC->getASTContext();
 
   auto constraint =
-      getAvailabilityConstraintsForDecl(D, Where.getAvailability())
+      getAvailabilityConstraintsForDecl(
+          D, availabilityContextForReference(D, Where.getAvailability()))
           .getPrimaryConstraint();
 
   if (constraint) {

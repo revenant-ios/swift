@@ -14,6 +14,7 @@
 #include "swift/AST/ASTContext.h"
 #include "swift/AST/AvailabilityContext.h"
 #include "swift/AST/Decl.h"
+#include "swift/AST/Module.h"
 #include "swift/AST/PlatformKindUtils.h"
 
 using namespace swift;
@@ -384,6 +385,24 @@ swift::getAvailabilityConstraintsForDecl(const Decl *decl,
     getAvailabilityConstraintsForDecl(constraints, extension, context, flags);
 
   return constraints;
+}
+
+AvailabilityContext
+swift::availabilityContextForReference(const Decl *decl,
+                                       const AvailabilityContext &context) {
+  auto &ctx = decl->getASTContext();
+  auto floorVersion = ctx.LangOpts.ApplicationAvailabilityFloor;
+  if (!floorVersion || decl->getModuleContext()->isSystemModule())
+    return context;
+
+  auto domain = ctx.getTargetAvailabilityDomain();
+  if (!domain.supportsContextRefinement())
+    return context;
+
+  auto floored = context;
+  floored.constrainWithAvailabilityRange(AvailabilityRange(*floorVersion),
+                                         domain, ctx);
+  return floored;
 }
 
 std::optional<AvailabilityConstraint>
