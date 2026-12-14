@@ -918,6 +918,13 @@ void importer::addCommonInvocationArguments(
         "-target-sdk-version=" + ctx.LangOpts.SDKVersion->getAsString());
   }
 
+  if (ctx.LangOpts.AvailabilityTargetVersion) {
+    invocationArgStrs.push_back("-Xclang");
+    invocationArgStrs.push_back(
+        "-mavailability-target-version=" +
+        ctx.LangOpts.AvailabilityTargetVersion->getAsString());
+  }
+
   invocationArgStrs.push_back(ImporterImpl::moduleImportBufferName);
 
   if (ctx.LangOpts.EnableAppExtensionRestrictions) {
