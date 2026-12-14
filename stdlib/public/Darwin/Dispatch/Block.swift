@@ -18,19 +18,19 @@ public struct DispatchWorkItemFlags : OptionSet, RawRepresentable {
 
 	public static let barrier = DispatchWorkItemFlags(rawValue: 0x1)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let detached = DispatchWorkItemFlags(rawValue: 0x2)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let assignCurrentContext = DispatchWorkItemFlags(rawValue: 0x4)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let noQoS = DispatchWorkItemFlags(rawValue: 0x8)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let inheritQoS = DispatchWorkItemFlags(rawValue: 0x10)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let enforceQoS = DispatchWorkItemFlags(rawValue: 0x20)
 }
 
@@ -38,7 +38,7 @@ public struct DispatchWorkItemFlags : OptionSet, RawRepresentable {
 // The two must coexist, so it was renamed. The old name must not be
 // used in the new runtime. _TtC8Dispatch17_DispatchWorkItem is the
 // mangled name for Dispatch._DispatchWorkItem.
-@available(macOS 10.10, iOS 8.0, *)
+@available(macOS 10.10, *)
 @_objcRuntimeName(_TtC8Dispatch17_DispatchWorkItem)
 public class DispatchWorkItem {
 	internal var _block: _DispatchBlock
