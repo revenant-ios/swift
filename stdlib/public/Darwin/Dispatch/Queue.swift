@@ -128,12 +128,12 @@ extension DispatchQueue {
 	@available(tvOS, deprecated)
 	@available(watchOS, deprecated)
 	public class func global(priority: GlobalQueuePriority) -> DispatchQueue {
-		return __dispatch_get_global_queue(priority._translatedValue, 0)
+		return _swift_dispatch_get_global_queue(priority._translatedValue, 0)
 	}
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public class func global(qos: DispatchQoS.QoSClass = .default) -> DispatchQueue {
-		return __dispatch_get_global_queue(Int(qos.rawValue.rawValue), 0)
+		return _swift_dispatch_get_global_queue(Int(qos.rawValue.rawValue), 0)
 	}
 
 	public class func getSpecific<T>(key: DispatchSpecificKey<T>) -> T? {

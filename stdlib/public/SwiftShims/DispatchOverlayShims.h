@@ -49,6 +49,16 @@ _swift_dispatch_queue_concurrent(void) {
   return DISPATCH_QUEUE_CONCURRENT;
 }
 
+/* The global queue of a class of service. dispatch_get_global_queue took a class in place of a priority from iOS 8;
+   apple-compat's function hands a release before it the priority each class stands for, and is the call itself where
+   the release has classes. */
+dispatch_queue_t revenant_dispatch_get_global_queue(long identifier, unsigned long flags);
+
+static inline dispatch_queue_t
+_swift_dispatch_get_global_queue(long identifier, unsigned long flags) {
+  return revenant_dispatch_get_global_queue(identifier, flags);
+}
+
 static inline dispatch_queue_t
 _swift_dispatch_get_main_queue(void) {
   return dispatch_get_main_queue();
@@ -194,7 +204,9 @@ static inline void _swift_dispatch_after(
 static inline void _swift_dispatch_apply_current(
     size_t iterations,
     void SWIFT_DISPATCH_NOESCAPE (^block)(intptr_t)) {
-  dispatch_apply(iterations, (dispatch_queue_t _Nonnull)0, ^(size_t i){
+  /* No queue is DISPATCH_APPLY_AUTO, which iOS 11 brought; a release before it takes the queue for NULL. The default
+     global queue is what the automatic choice stands for. */
+  dispatch_apply(iterations, _swift_dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^(size_t i){
     block((intptr_t)i);
   });
 }

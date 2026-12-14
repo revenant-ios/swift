@@ -10,7 +10,12 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include <swift/Runtime/Debug.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+/* The runtime's report of a fatal error, which it exports; the header it is declared in brings the runtime's own
+   headers with it, and the overlay is built apart from them. */
+extern "C" void swift_reportError(uint32_t flags, const char *message);
 #include <dispatch/dispatch.h>
 #include <objc/runtime.h>
 #include <stdio.h>
@@ -51,7 +56,7 @@ static void _dispatch_overlay_constructor() {
 extern "C" void
 _swift_dispatch_source_create_abort(void)
 {
-  swift::swift_reportError(0,
+  swift_reportError(0,
       "dispatch_source_create returned NULL, invalid parameters passed to dispatch_source_create");
   abort();
 }

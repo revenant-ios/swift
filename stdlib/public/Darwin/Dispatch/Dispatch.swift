@@ -45,67 +45,70 @@ public func dispatchPrecondition(condition: @autoclosure () -> DispatchPredicate
 
 /// qos_class_t
 
+/* The classes of service are values, and a release before iOS 8 takes them too: the global queues answer a class with
+   the priority it stands for (_swift_dispatch_get_global_queue), and what makes a class out of a queue or a work item stays
+   behind the release that has it. The constants are the values sys/qos.h gives them, which that header marks iOS 8. */
 public struct DispatchQoS : Equatable {
 	public let qosClass: QoSClass
 	public let relativePriority: Int
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let background = DispatchQoS(qosClass: .background, relativePriority: 0)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let utility = DispatchQoS(qosClass: .utility, relativePriority: 0)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let `default` = DispatchQoS(qosClass: .default, relativePriority: 0)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let userInitiated = DispatchQoS(qosClass: .userInitiated, relativePriority: 0)
 
-	@available(macOS 10.10, iOS 8.0, *)
+	@available(macOS 10.10, *)
 	public static let userInteractive = DispatchQoS(qosClass: .userInteractive, relativePriority: 0)
 
 	public static let unspecified = DispatchQoS(qosClass: .unspecified, relativePriority: 0)
 
 	public enum QoSClass {
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		case background
 
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		case utility
 
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		case `default`
 
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		case userInitiated
 
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		case userInteractive
 
 		case unspecified
 
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		public init?(rawValue: qos_class_t) {
 			switch rawValue {
-			case QOS_CLASS_BACKGROUND: self = .background
-			case QOS_CLASS_UTILITY: self = .utility
-			case QOS_CLASS_DEFAULT: self = .default
-			case QOS_CLASS_USER_INITIATED: self = .userInitiated
-			case QOS_CLASS_USER_INTERACTIVE: self = .userInteractive
-			case QOS_CLASS_UNSPECIFIED: self = .unspecified
+			case qos_class_t(rawValue: 0x09): self = .background
+			case qos_class_t(rawValue: 0x11): self = .utility
+			case qos_class_t(rawValue: 0x15): self = .default
+			case qos_class_t(rawValue: 0x19): self = .userInitiated
+			case qos_class_t(rawValue: 0x21): self = .userInteractive
+			case qos_class_t(rawValue: 0x00): self = .unspecified
 			default: return nil
 			}
 		}
 
-		@available(macOS 10.10, iOS 8.0, *)
+		@available(macOS 10.10, *)
 		public var rawValue: qos_class_t {
 			switch self {
-			case .background: return QOS_CLASS_BACKGROUND
-			case .utility: return QOS_CLASS_UTILITY
-			case .default: return QOS_CLASS_DEFAULT
-			case .userInitiated: return QOS_CLASS_USER_INITIATED
-			case .userInteractive: return QOS_CLASS_USER_INTERACTIVE
-			case .unspecified: return QOS_CLASS_UNSPECIFIED
+			case .background: return qos_class_t(rawValue: 0x09)
+			case .utility: return qos_class_t(rawValue: 0x11)
+			case .default: return qos_class_t(rawValue: 0x15)
+			case .userInitiated: return qos_class_t(rawValue: 0x19)
+			case .userInteractive: return qos_class_t(rawValue: 0x21)
+			case .unspecified: return qos_class_t(rawValue: 0x00)
 			}
 		}
 	}
