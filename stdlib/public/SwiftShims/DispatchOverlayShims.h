@@ -82,10 +82,17 @@ _swift_dispatch_data_destructor_free(void) {
   return _dispatch_data_destructor_free;
 }
 
-static inline __swift_shims_dispatch_block_t
+/* NULL where the release has no munmap destructor (before iOS 7); the overlay then makes its own. */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunguarded-availability-new"
+static inline __swift_shims_dispatch_block_t _Nullable
 _swift_dispatch_data_destructor_munmap(void) {
+  if (&_dispatch_data_destructor_munmap == NULL) {
+    return NULL;
+  }
   return _dispatch_data_destructor_munmap;
 }
+#pragma clang diagnostic pop
 
 #define SWIFT_DISPATCH_SOURCE_TYPE(t)                                          \
   static inline dispatch_source_type_t _swift_dispatch_source_type_##t(void) { \
