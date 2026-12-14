@@ -13,7 +13,8 @@
 #import <Foundation/Foundation.h>
 #import <sys/fcntl.h>
 
-#include "swift/Runtime/Config.h"
+/* The runtime's visibility macros; the header of its configuration wants a file its own build generates. */
+#include "swift/shims/Visibility.h"
 
 #if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
 static int __NSFileProtectionClassForOptions(NSUInteger options) {
@@ -141,7 +142,7 @@ BOOL __NSDataWriteToURL(NSData * _Nonnull data NS_RELEASES_ARGUMENT, NSURL * _No
     __block BOOL writingFailed = NO;
     __block int32_t saveerr = 0;
     NSUInteger dataLength = [data length];
-    [data enumerateByteRangesUsingBlock:^(const void *bytes, NSRange byteRange, BOOL *stop) {
+    void (^writeRange)(const void *, NSRange, BOOL *) = ^(const void *bytes, NSRange byteRange, BOOL *stop) {
         NSUInteger length = byteRange.length;
         BOOL success = NO;
         if (length > 0) {
@@ -155,7 +156,14 @@ BOOL __NSDataWriteToURL(NSData * _Nonnull data NS_RELEASES_ARGUMENT, NSURL * _No
             writingFailed = YES;
             *stop = YES;
         }
-    }];
+    };
+    if ([data respondsToSelector:@selector(enumerateByteRangesUsingBlock:)]) {
+        [data enumerateByteRangesUsingBlock:writeRange];
+    } else {
+        // Before iOS 7 an NSData is one run of bytes, and enumerateByteRangesUsingBlock: came with the other kind.
+        BOOL stop = NO;
+        writeRange([data bytes], NSMakeRange(0, dataLength), &stop);
+    }
     if (dataLength && !writingFailed) {
         if (fsync(fd) < 0) {
             writingFailed = YES;
@@ -173,3 +181,17 @@ BOOL __NSDataWriteToURL(NSData * _Nonnull data NS_RELEASES_ARGUMENT, NSURL * _No
     close(fd);
     return YES;
 }
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+// iOS 7 deprecated these for the calls with options; before it they are the encoding, without line breaks.
+SWIFT_RUNTIME_STDLIB_INTERNAL
+NSString *__NSDataBase64EncodingBeforeiOS7(NSData *data) {
+    return [data base64Encoding];
+}
+
+SWIFT_RUNTIME_STDLIB_INTERNAL
+NSData *__NSDataWithBase64EncodingBeforeiOS7(NSString *string) {
+    return [[[NSData alloc] initWithBase64Encoding:string] autorelease];
+}
+#pragma clang diagnostic pop

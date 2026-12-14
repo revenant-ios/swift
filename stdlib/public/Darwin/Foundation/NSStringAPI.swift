@@ -1010,6 +1010,7 @@ extension StringProtocol where Index == String.Index {
 
   /// Returns a new string created by replacing all characters in the string
   /// not in the specified set with percent encoded characters.
+  @available(macOS 10.9, iOS 7.0, *)
   public func addingPercentEncoding(
     withAllowedCharacters allowedCharacters: CharacterSet
   ) -> String? {
@@ -1082,6 +1083,7 @@ extension StringProtocol where Index == String.Index {
 
   /// A new string made from the string by replacing all percent encoded
   /// sequences with the matching UTF-8 characters.
+  @available(macOS 10.9, iOS 7.0, *)
   public var removingPercentEncoding: String? {
     return _ns.removingPercentEncoding
   }

@@ -626,7 +626,12 @@ public struct IndexPath : ReferenceConvertible, Equatable, Hashable, MutableColl
             _indexes = .pair(nsIndexPath.index(atPosition: 0), nsIndexPath.index(atPosition: 1))
         default:
             let indexes = Array<Int>(unsafeUninitializedCapacity: count) { buffer, initializedCount in
-                nsIndexPath.getIndexes(buffer.baseAddress!, range: NSRange(location: 0, length: count))
+                if #available(macOS 10.9, iOS 7.0, *) {
+                    nsIndexPath.getIndexes(buffer.baseAddress!, range: NSRange(location: 0, length: count))
+                } else {
+                    // A release before iOS 7 copies them all, which is the whole range asked for here.
+                    nsIndexPath.getIndexes(buffer.baseAddress!)
+                }
                 initializedCount = count
             }
             _indexes = .array(indexes)

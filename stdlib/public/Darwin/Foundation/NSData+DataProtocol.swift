@@ -31,6 +31,12 @@ extension NSData : DataProtocol {
 
     @nonobjc
     public var regions: [Data] {
+        // Before iOS 7 an NSData is one run of bytes, the one it answers with bytes and length.
+        guard #available(macOS 10.9, iOS 7.0, *) else {
+            return [Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes), count: length, deallocator: .custom({ (_: UnsafeMutableRawPointer, _: Int) -> Void in
+                withExtendedLifetime(self) { }
+            }))]
+        }
         var datas = [Data]()
         enumerateBytes { (ptr, range, stop) in
             datas.append(Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: ptr), count: range.length, deallocator: .custom({ (ptr: UnsafeMutableRawPointer, count: Int) -> Void in
@@ -42,6 +48,10 @@ extension NSData : DataProtocol {
 
     @nonobjc
     public subscript(position: Int) -> UInt8 {
+        guard #available(macOS 10.9, iOS 7.0, *) else {
+            guard position >= 0 && position < length else { return 0 }
+            return bytes.load(fromByteOffset: position, as: UInt8.self)
+        }
         var byte = UInt8(0)
         var offset = position
         enumerateBytes { (ptr, range, stop) in

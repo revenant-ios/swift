@@ -12,6 +12,7 @@
 
 @_exported import Foundation // Clang module
 
+@available(macOS 10.9, iOS 7.0, *)
 extension Progress {
     @available(macOS 10.13, iOS 11.0, watchOS 4.0, tvOS 11.0, *)
     public var estimatedTimeRemaining: TimeInterval? {

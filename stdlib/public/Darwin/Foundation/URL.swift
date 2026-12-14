@@ -448,12 +448,15 @@ public struct URLResourceValues {
     public var ubiquitousItemIsUploading : Bool? { return _get(.ubiquitousItemIsUploadingKey) }
     
     /// returns the download status of this item.
+    @available(macOS 10.9, iOS 7.0, *)
     public var ubiquitousItemDownloadingStatus : URLUbiquitousItemDownloadingStatus? { return _get(.ubiquitousItemDownloadingStatusKey) }
     
     /// returns the error when downloading the item from iCloud failed, see the NSUbiquitousFile section in FoundationErrors.h
+    @available(macOS 10.9, iOS 7.0, *)
     public var ubiquitousItemDownloadingError : NSError? { return _get(.ubiquitousItemDownloadingErrorKey) }
 
     /// returns the error when uploading the item to iCloud failed, see the NSUbiquitousFile section in FoundationErrors.h
+    @available(macOS 10.9, iOS 7.0, *)
     public var ubiquitousItemUploadingError : NSError? { return _get(.ubiquitousItemUploadingErrorKey) }
     
     /// returns whether a download of this item has already been requested with an API like `startDownloadingUbiquitousItem(at:) throws`.
@@ -618,6 +621,7 @@ public struct URL : ReferenceConvertible, Equatable {
     }
 
     /// Initializes a newly created URL referencing the local file or directory at the file system representation of the path. File system representation is a null-terminated C string with canonical UTF-8 encoding.
+    @available(macOS 10.9, iOS 7.0, *)
     public init(fileURLWithFileSystemRepresentation path: UnsafePointer<Int8>, isDirectory: Bool, relativeTo baseURL: __shared URL?) {
         _url = URL._converted(from: NSURL(fileURLWithFileSystemRepresentation: path, isDirectory: isDirectory, relativeTo: baseURL))
     }
@@ -825,7 +829,9 @@ public struct URL : ReferenceConvertible, Equatable {
         if let result = _url.appendingPathComponent(pathComponent, isDirectory: isDirectory) {
             return result
         } else {
-            // Now we need to do something more expensive
+            // Now we need to do something more expensive; URLComponents came with iOS 7, and before it this is the
+            // ultimate fallback below.
+            guard #available(macOS 10.9, iOS 7.0, *) else { return self }
             if var c = URLComponents(url: self, resolvingAgainstBaseURL: true) {
                 let path = (c.path as NSString).appendingPathComponent(pathComponent)
                 c.path = isDirectory ? path + "/" : path
@@ -851,7 +857,9 @@ public struct URL : ReferenceConvertible, Equatable {
         if let result = _url.appendingPathComponent(pathComponent) {
             return result
         } else {
-            // Now we need to do something more expensive
+            // Now we need to do something more expensive; URLComponents came with iOS 7, and before it this is the
+            // ultimate fallback below.
+            guard #available(macOS 10.9, iOS 7.0, *) else { return self }
             if var c = URLComponents(url: self, resolvingAgainstBaseURL: true) {
                 c.path = (c.path as NSString).appendingPathComponent(pathComponent)
                 
@@ -1036,6 +1044,7 @@ public struct URL : ReferenceConvertible, Equatable {
     /// Temporary resource values are for client use. Temporary resource values exist only in memory and are never written to the resource's backing store. Once set, a temporary resource value can be copied from the URL object with `func resourceValues(forKeys:)`. The values are stored in the loosely-typed `allValues` dictionary property.
     ///
     /// To remove a temporary resource value from the URL object, use `func removeCachedResourceValue(forKey:)`. Care should be taken to ensure the key that identifies a temporary resource value is unique and does not conflict with system defined keys (using reverse domain name notation in your temporary resource value keys is recommended). This method is currently applicable only to URLs for file system resources.
+    @available(macOS 10.9, iOS 7.0, *)
     public mutating func setTemporaryResourceValue(_ value : Any, forKey key: URLResourceKey) {
         _url.setTemporaryResourceValue(value, forKey: key)
     }
@@ -1043,6 +1052,7 @@ public struct URL : ReferenceConvertible, Equatable {
     /// Removes all cached resource values and all temporary resource values from the URL object.
     /// 
     /// This method is currently applicable only to URLs for file system resources.
+    @available(macOS 10.9, iOS 7.0, *)
     public mutating func removeAllCachedResourceValues() {
         _url.removeAllCachedResourceValues()
     }
@@ -1050,6 +1060,7 @@ public struct URL : ReferenceConvertible, Equatable {
     /// Removes the cached resource value identified by a given resource value key from the URL object.
     /// 
     /// Removing a cached resource value may remove other cached resource values because some resource values are cached as a set of values, and because some resource values depend on other resource values (temporary resource values have no dependencies). This method is currently applicable only to URLs for file system resources.
+    @available(macOS 10.9, iOS 7.0, *)
     public mutating func removeCachedResourceValue(forKey key: URLResourceKey) {
         _url.removeCachedResourceValue(forKey: key)
     }

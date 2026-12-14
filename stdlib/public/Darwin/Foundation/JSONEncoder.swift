@@ -10,6 +10,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+@_implementationOnly import _SwiftFoundationOverlayShims
+
 /// A marker protocol used to determine whether a value is a `String`-keyed `Dictionary`
 /// containing `Encodable` values (in which case it should be exempt from key conversion strategies).
 ///
@@ -850,6 +852,10 @@ private extension __JSONEncoder {
             return self.storage.popContainer()
 
         case .base64:
+            guard #available(macOS 10.9, iOS 7.0, *) else {
+                // Before iOS 7 the same encoding, without line breaks, is base64Encoding, which iOS 4 brought.
+                return NSString(string: __NSDataBase64EncodingBeforeiOS7(data))
+            }
             return NSString(string: data.base64EncodedString())
 
         case .custom(let closure):
@@ -2438,7 +2444,13 @@ private extension __JSONDecoder {
                 throw DecodingError._typeMismatch(at: self.codingPath, expectation: type, reality: value)
             }
 
-            guard let data = Data(base64Encoded: string) else {
+            let decoded: Data?
+            if #available(macOS 10.9, iOS 7.0, *) {
+                decoded = Data(base64Encoded: string)
+            } else {
+                decoded = __NSDataWithBase64EncodingBeforeiOS7(string)
+            }
+            guard let data = decoded else {
                 throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: self.codingPath, debugDescription: "Encountered Data is not valid Base64."))
             }
 

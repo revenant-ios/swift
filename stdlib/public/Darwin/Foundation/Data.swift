@@ -48,6 +48,8 @@ internal func __NSDataIsCompact(_ data: NSData) -> Bool {
     if #available(OSX 10.10, iOS 8.0, tvOS 9.0, watchOS 2.0, *) {
         return data._isCompact()
     } else {
+        // Before iOS 7 an NSData is one run of bytes; enumerateBytes, and data made of several runs, came with it.
+        guard #available(OSX 10.9, iOS 7.0, *) else { return true }
         var compact = true
         let len = data.length
         data.enumerateBytes { (_, byteRange, stop) in
@@ -642,7 +644,9 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
     public typealias ReadingOptions = NSData.ReadingOptions
     public typealias WritingOptions = NSData.WritingOptions
     public typealias SearchOptions = NSData.SearchOptions
+    @available(macOS 10.9, iOS 7.0, *)
     public typealias Base64EncodingOptions = NSData.Base64EncodingOptions
+    @available(macOS 10.9, iOS 7.0, *)
     public typealias Base64DecodingOptions = NSData.Base64DecodingOptions
 
     public typealias Index = Int
@@ -1906,6 +1910,21 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
                 return b
             }
 #else
+            guard #available(macOS 10.9, iOS 7.0, *) else {
+                // Before iOS 7 Foundation exports none of its deallocators; each one is the call it names.
+                switch self {
+                case .virtualMemory:
+                    return { vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: $0)), vm_size_t($1)) }
+                case .unmap:
+                    return { munmap($0, $1) }
+                case .free:
+                    return { Darwin.free($0); _ = $1 }
+                case .none:
+                    return { _, _ in }
+                case .custom(let b):
+                    return b
+                }
+            }
             switch self {
             case .virtualMemory:
                 return { NSDataDeallocatorVM($0, $1) }
@@ -2025,6 +2044,7 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
     /// - parameter base64String: The string to parse.
     /// - parameter options: Encoding options. Default value is `[]`.
     @inlinable // This is @inlinable as a convenience initializer.
+    @available(macOS 10.9, iOS 7.0, *)
     public init?(base64Encoded base64String: __shared String, options: Data.Base64DecodingOptions = []) {
         if let d = NSData(base64Encoded: base64String, options: Base64DecodingOptions(rawValue: options.rawValue)) {
             self.init(referencing: d)
@@ -2040,6 +2060,7 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
     /// - parameter base64Data: Base-64, UTF-8 encoded input data.
     /// - parameter options: Decoding options. Default value is `[]`.
     @inlinable // This is @inlinable as a convenience initializer.
+    @available(macOS 10.9, iOS 7.0, *)
     public init?(base64Encoded base64Data: __shared Data, options: Data.Base64DecodingOptions = []) {
         if let d = NSData(base64Encoded: base64Data, options: Base64DecodingOptions(rawValue: options.rawValue)) {
             self.init(referencing: d)
@@ -2519,6 +2540,7 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
     /// - parameter options: The options to use for the encoding. Default value is `[]`.
     /// - returns: The Base-64 encoded string.
     @inlinable // This is @inlinable as trivially forwarding.
+    @available(macOS 10.9, iOS 7.0, *)
     public func base64EncodedString(options: Data.Base64EncodingOptions = []) -> String {
         return _representation.withInteriorPointerReference {
             return $0.base64EncodedString(options: options)
@@ -2530,6 +2552,7 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
     /// - parameter options: The options to use for the encoding. Default value is `[]`.
     /// - returns: The Base-64 encoded data.
     @inlinable // This is @inlinable as trivially forwarding.
+    @available(macOS 10.9, iOS 7.0, *)
     public func base64EncodedData(options: Data.Base64EncodingOptions = []) -> Data {
         return _representation.withInteriorPointerReference {
             return $0.base64EncodedData(options: options)
