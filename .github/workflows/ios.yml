@@ -174,8 +174,8 @@ jobs:
             MAPS+=(-Xswiftc -file-prefix-map -Xswiftc "$pair" -Xswiftc -debug-prefix-map -Xswiftc "$pair" -Xcc "-ffile-prefix-map=$pair" -Xcc "-fdebug-prefix-map=$pair" -Xcxx "-ffile-prefix-map=$pair" -Xcxx "-fdebug-prefix-map=$pair")
           done
           SWIFTCI_USE_LOCAL_DEPS=1 "$BOOT/bin/swift-build" -c release --product swift-driver \
-            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver" --disable-local-rpath \
-            -Xswiftc -no-toolchain-stdlib-rpath "${MAPS[@]}"
+            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver" --triple arm64-apple-macosx26.0 \
+            "${MAPS[@]}"
           cp "$BUILD/driver/release/swift-driver" "$PREFIX/bin/swift-driver"
           strip -S "$PREFIX/bin/swift-driver"
           codesign --force --sign - "$PREFIX/bin/swift-driver"
