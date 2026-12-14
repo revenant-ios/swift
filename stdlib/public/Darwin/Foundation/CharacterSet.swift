@@ -32,7 +32,7 @@ private func _utfRangeToCFRange(_ inRange : ClosedRange<Unicode.Scalar>) -> CFRa
 // NOTE: older overlays called this class _CharacterSetStorage.
 // The two must coexist without a conflicting ObjC class name, so it
 // was renamed. The old name must not be used in the new runtime.
-private final class __CharacterSetStorage : Hashable {
+private final class __CharacterSetStorage : Hashable, @unchecked Sendable {
     enum Backing {
         case immutable(CFCharacterSet)
         case mutable(CFMutableCharacterSet)
@@ -363,7 +363,7 @@ private final class __CharacterSetStorage : Hashable {
  
  This type provides "copy-on-write" behavior, and is also bridged to the Objective-C `NSCharacterSet` class.
 */
-public struct CharacterSet : ReferenceConvertible, Equatable, Hashable, SetAlgebra {
+public struct CharacterSet : ReferenceConvertible, Equatable, Hashable, SetAlgebra, Sendable {
     public typealias ReferenceType = NSCharacterSet
     
     fileprivate var _storage: __CharacterSetStorage
