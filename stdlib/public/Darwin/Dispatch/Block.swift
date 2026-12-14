@@ -42,8 +42,12 @@ public struct DispatchWorkItemFlags : OptionSet, RawRepresentable {
 @_objcRuntimeName(_TtC8Dispatch17_DispatchWorkItem)
 public class DispatchWorkItem {
 	internal var _block: _DispatchBlock
+	internal let _qos: DispatchQoS
+	internal let _flags: DispatchWorkItemFlags
 
 	public init(qos: DispatchQoS = .unspecified, flags: DispatchWorkItemFlags = [], block: @escaping @convention(block) () -> Void) {
+		_qos = qos
+		_flags = flags
 		_block =  _swift_dispatch_block_create_with_qos_class(
 			__dispatch_block_flags_t(rawValue: flags.rawValue),
 			qos.qosClass.rawValue, Int32(qos.relativePriority), block)
@@ -52,6 +56,8 @@ public class DispatchWorkItem {
 	// Used by DispatchQueue.synchronously<T> to provide a path through
 	// dispatch_block_t, as we know the lifetime of the block in question.
 	internal init(flags: DispatchWorkItemFlags = [], noescapeBlock: () -> Void) {
+		_qos = .unspecified
+		_flags = flags
 		_block = _swift_dispatch_block_create_noescape(
 			__dispatch_block_flags_t(rawValue: flags.rawValue), noescapeBlock)
 	}
