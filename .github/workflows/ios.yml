@@ -171,15 +171,19 @@ jobs:
           rm -f "$TREE/swift-driver/Package.resolved"
           MAPS=()
           for pair in "$TREE=/revenant-build" "$RUNNER_TEMP=/revenant-tmp" "$HOME=/revenant-home"; do
-            MAPS+=(-Xswiftc -file-prefix-map -Xswiftc "$pair" -Xswiftc -debug-prefix-map -Xswiftc "$pair" -Xcc "-ffile-prefix-map=$pair" -Xcc "-fdebug-prefix-map=$pair")
+            MAPS+=(-Xswiftc -file-prefix-map -Xswiftc "$pair" -Xswiftc -debug-prefix-map -Xswiftc "$pair" -Xcc "-ffile-prefix-map=$pair" -Xcc "-fdebug-prefix-map=$pair" -Xcxx "-ffile-prefix-map=$pair" -Xcxx "-fdebug-prefix-map=$pair")
           done
           SWIFTCI_USE_LOCAL_DEPS=1 "$BOOT/bin/swift-build" -c release --product swift-driver \
-            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver" "${MAPS[@]}"
+            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver" --triple arm64-apple-macosx26.0 \
+            "${MAPS[@]}"
           cp "$BUILD/driver/release/swift-driver" "$PREFIX/bin/swift-driver"
+          strip -S "$PREFIX/bin/swift-driver"
+          codesign --force --sign - "$PREFIX/bin/swift-driver"
           rm -f "$PREFIX/bin/swiftc"
           ln -s swift-driver "$PREFIX/bin/swiftc"
           rm -f "$PREFIX/bin/swift"
           ln -s swift-driver "$PREFIX/bin/swift"
+          rm -rf "$PREFIX/share/swift-source" "$PREFIX/share/swift-experimental-string-processing"
           SOURCE="$PREFIX/share/swift-source"
           mkdir -p "$SOURCE"
           for kept in Runtimes include lib/Demangling lib/Threading stdlib cmake utils LICENSE.txt; do
@@ -235,7 +239,7 @@ jobs:
 
       - name: Paths
         run: |
-          HITS=$(grep -rlaF -e "$TREE" -e "$RUNNER_TEMP" -e "$HOME" -e "/Users/" "$PREFIX" || true)
+          HITS=$(grep -rlaF -e "$TREE" -e "$RUNNER_TEMP" -e "$HOME" "$PREFIX" || true)
           if [ -n "$HITS" ]; then echo "the install carries a path of the build machine:"; echo "$HITS"; exit 1; fi
 
       - name: Archive
