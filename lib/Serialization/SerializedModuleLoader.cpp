@@ -52,8 +52,9 @@ namespace {
 
 /// Apply \c body for each target-specific module file base name to search from
 /// most to least desirable.
-void forEachTargetModuleBasename(const ASTContext &Ctx,
-                                 llvm::function_ref<void(StringRef)> body) {
+void forEachTargetModuleBasename(
+    const ASTContext &Ctx,
+    llvm::function_ref<void(StringRef, bool interfaceOnly)> body) {
   auto normalizedTarget = getTargetSpecificModuleTriple(Ctx.LangOpts.Target);
 
   // An arm64 module can import an arm64e module.
@@ -66,15 +67,15 @@ void forEachTargetModuleBasename(const ASTContext &Ctx,
     normalizedAltTarget = getTargetSpecificModuleTriple(altTarget);
   }
 
-  body(normalizedTarget.str());
+  body(normalizedTarget.str(), false);
 
   if (normalizedAltTarget) {
-    body(normalizedAltTarget->str());
+    body(normalizedAltTarget->str(), false);
   }
 
   // We used the un-normalized architecture as a target-specific
   // module name. Fall back to that behavior.
-  body(Ctx.LangOpts.Target.getArchName());
+  body(Ctx.LangOpts.Target.getArchName(), false);
 
   // FIXME: We used to use "major architecture" names for these files---the
   // names checked in "#if arch(...)". Fall back to that name in the one case
@@ -83,11 +84,20 @@ void forEachTargetModuleBasename(const ASTContext &Ctx,
   // We should be able to drop this once there's an Xcode that supports the
   // new names.
   if (Ctx.LangOpts.Target.getArch() == llvm::Triple::ArchType::arm) {
-    body("arm");
+    body("arm", false);
   }
 
   if (normalizedAltTarget) {
-    body(normalizedAltTarget->getArchName());
+    body(normalizedAltTarget->getArchName(), false);
+  }
+
+  if (Ctx.LangOpts.Target.getArch() == llvm::Triple::ArchType::arm &&
+      normalizedTarget.isOSDarwin()) {
+    for (StringRef archName : {"arm64e", "arm64"}) {
+      auto altTarget = normalizedTarget;
+      altTarget.setArchName(archName);
+      body(getTargetSpecificModuleTriple(altTarget).str(), true);
+    }
   }
 }
 
@@ -149,7 +159,10 @@ void SerializedModuleLoaderBase::collectVisibleTopLevelModuleNamesImpl(
   suffix += extension;
 
   SmallVector<SmallString<64>, 2> targetFiles;
-  forEachTargetModuleBasename(Ctx, [&](StringRef targetName) {
+  forEachTargetModuleBasename(Ctx, [&](StringRef targetName, bool interfaceOnly) {
+    if (interfaceOnly && extension != file_types::getExtension(
+                                         file_types::TY_SwiftModuleInterfaceFile))
+      return;
     targetFiles.emplace_back(targetName);
     targetFiles.back() += suffix;
   });
@@ -556,6 +569,9 @@ std::error_code ImplicitSerializedModuleLoader::findModuleFilesInDirectory(
       Ctx.IgnoreAdjacentModules)
     return std::make_error_code(std::errc::not_supported);
 
+  if (BaseName.interfaceOnly)
+    return std::make_error_code(std::errc::no_such_file_or_directory);
+
   auto ModuleErr = openModuleFile(ModuleID, BaseName, ModuleBuffer);
   if (ModuleErr)
     return ModuleErr;
@@ -636,7 +652,7 @@ bool ImplicitSerializedModuleLoader::handlePossibleTargetMismatch(
 
 SerializedModuleBaseName::SerializedModuleBaseName(
     StringRef parentDir, const SerializedModuleBaseName &name)
-    : baseName(parentDir) {
+    : baseName(parentDir), interfaceOnly(name.interfaceOnly) {
   llvm::sys::path::append(baseName, name.baseName);
 }
 
@@ -751,12 +767,12 @@ bool SerializedModuleLoaderBase::findModule(
       genericBaseName.getName(file_types::TY_SwiftModuleFile);
 
   SmallVector<SerializedModuleBaseName, 4> targetSpecificBaseNames;
-  forEachTargetModuleBasename(Ctx, [&](StringRef targetName) {
+  forEachTargetModuleBasename(Ctx, [&](StringRef targetName, bool interfaceOnly) {
     // Construct a base name like ModuleName.swiftmodule/arch-vendor-os
     SmallString<64> targetBaseName{genericModuleFileName};
     llvm::sys::path::append(targetBaseName, targetName);
 
-    targetSpecificBaseNames.emplace_back(targetBaseName.str());
+    targetSpecificBaseNames.emplace_back(targetBaseName.str(), interfaceOnly);
   });
 
   auto &fs = *Ctx.SourceMgr.getFileSystem();
@@ -1368,6 +1384,7 @@ bool swift::extractCompilerFlagsFromInterface(
     return true;
   llvm::cl::TokenizeGNUCommandLine(*FlagMatch, ArgSaver, SubArgs);
 
+  std::optional<llvm::VersionTuple> interfaceOSVersion;
   for (unsigned I = 1; I < SubArgs.size(); ++I) {
     if (strcmp(SubArgs[I - 1], "-target") != 0 &&
         strcmp(SubArgs[I - 1], "-target-variant") != 0)
@@ -1382,6 +1399,17 @@ bool swift::extractCompilerFlagsFromInterface(
     if (PreferredTarget && triple.getArch() == PreferredTarget->getArch() &&
         triple.getSubArch() != PreferredTarget->getSubArch()) {
       triple.setArch(PreferredTarget->getArch(), PreferredTarget->getSubArch());
+      shouldModify = true;
+    }
+
+    if (PreferredTarget && strcmp(SubArgs[I - 1], "-target") == 0 &&
+        PreferredTarget->isARM() && PreferredTarget->isOSDarwin() &&
+        triple.getArch() == llvm::Triple::ArchType::aarch64 &&
+        triple.getVendor() == PreferredTarget->getVendor() &&
+        triple.getOS() == PreferredTarget->getOS()) {
+      if (!triple.getOSVersion().empty())
+        interfaceOSVersion = triple.getOSVersion();
+      triple = *PreferredTarget;
       shouldModify = true;
     }
 
@@ -1410,6 +1438,11 @@ bool swift::extractCompilerFlagsFromInterface(
     }
     if (shouldModify)
       SubArgs[I] = ArgSaver.save(triple.str()).data();
+  }
+
+  if (interfaceOSVersion) {
+    SubArgs.push_back("-availability-target-version");
+    SubArgs.push_back(ArgSaver.save(interfaceOSVersion->getAsString()).data());
   }
 
   auto IgnFlagMatch =

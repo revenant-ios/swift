@@ -49,8 +49,13 @@ struct SerializedModuleBaseName {
   /// The base filename, without any extension.
   SmallString<256> baseName;
 
+  /// Whether the module is compatible with the target but not built for it,
+  /// so only its interface may be loaded.
+  bool interfaceOnly = false;
+
   /// Creates a \c SerializedModuleBaseName.
-  SerializedModuleBaseName(StringRef baseName) : baseName(baseName) { }
+  SerializedModuleBaseName(StringRef baseName, bool interfaceOnly = false)
+      : baseName(baseName), interfaceOnly(interfaceOnly) { }
 
   /// Creates a \c SerializedModuleBaseName by contextualizing an existing one
   /// with a \c parentDir.

@@ -545,6 +545,7 @@ class ModuleInterfaceLoaderImpl {
   const SourceLoc diagnosticLoc;
   DependencyTracker *const dependencyTracker;
   const ModuleLoadingMode loadMode;
+  const bool interfaceOnly;
   ModuleInterfaceLoaderOptions Opts;
 
   ModuleInterfaceLoaderImpl(
@@ -553,7 +554,8 @@ class ModuleInterfaceLoaderImpl {
       StringRef backupInterfaceDir,
       SourceLoc diagLoc, ModuleInterfaceLoaderOptions Opts,
       DependencyTracker *dependencyTracker = nullptr,
-      ModuleLoadingMode loadMode = ModuleLoadingMode::PreferSerialized)
+      ModuleLoadingMode loadMode = ModuleLoadingMode::PreferSerialized,
+      bool interfaceOnly = false)
       : ctx(ctx), fs(*ctx.SourceMgr.getFileSystem()), diags(ctx.Diags),
         upToDateChecker(ctx),
         modulePath(modulePath), interfacePath(interfacePath),
@@ -561,7 +563,8 @@ class ModuleInterfaceLoaderImpl {
         prebuiltCacheDir(prebuiltCacheDir),
         backupInterfaceDir(backupInterfaceDir),
         cacheDir(cacheDir), diagnosticLoc(diagLoc),
-        dependencyTracker(dependencyTracker), loadMode(loadMode), Opts(Opts) {}
+        dependencyTracker(dependencyTracker), loadMode(loadMode),
+        interfaceOnly(interfaceOnly), Opts(Opts) {}
 
   std::string getBackupPublicModuleInterfacePath() {
     return getBackupPublicModuleInterfacePath(ctx.SourceMgr, backupInterfaceDir,
@@ -879,7 +882,7 @@ class ModuleInterfaceLoaderImpl {
     // read it (for whatever reason), we should let the other module loader
     // diagnose it.
 
-    if (shouldLoadAdjacentModule) {
+    if (shouldLoadAdjacentModule && !interfaceOnly) {
       if (fs.exists(modulePath)) {
         result.first = modulePath.str();
       }
@@ -1364,7 +1367,8 @@ std::error_code ModuleInterfaceLoader::findModuleFilesInDirectory(
       dependencyTracker,
       llvm::is_contained(PreferInterfaceForModules, ModuleName)
           ? ModuleLoadingMode::PreferInterface
-          : LoadMode);
+          : LoadMode,
+      BaseName.interfaceOnly);
 
   // Ask the impl to find us a module that we can load or give us an error
   // telling us that we couldn't load it.
