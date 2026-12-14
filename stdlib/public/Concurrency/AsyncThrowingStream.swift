@@ -133,6 +133,7 @@ public struct AsyncThrowingStream<Element, Failure: Error> {
     /// A type that indicates how the stream terminated.
     ///
     /// The `onTermination` closure receives an instance of this type.
+    @nonexhaustive
     public enum Termination: Sendable {
       
       /// The stream finished as a result of calling the continuation's
@@ -152,6 +153,7 @@ public struct AsyncThrowingStream<Element, Failure: Error> {
     /// The various `yield` methods of `AsyncThrowingStream.Continuation` return
     /// this type to indicate the success or failure of yielding an element to
     /// the continuation.
+    @nonexhaustive
     public enum YieldResult {
       
       /// The stream successfully enqueued the element.
@@ -184,6 +186,7 @@ public struct AsyncThrowingStream<Element, Failure: Error> {
     }
     
     /// A strategy that handles exhaustion of a buffer’s capacity.
+    @nonexhaustive
     public enum BufferingPolicy: Sendable {
       /// Continue to add to the buffer, without imposing a limit on the number of buffered elements.
       case unbounded
