@@ -176,6 +176,13 @@ jobs:
           SWIFTCI_USE_LOCAL_DEPS=1 "$BOOT/bin/swift-build" -c release --product swift-driver \
             --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver" "${MAPS[@]}"
           cp "$BUILD/driver/release/swift-driver" "$PREFIX/bin/swift-driver"
+          strip -S "$PREFIX/bin/swift-driver"
+          for stale in "$RUNNER_TEMP" /Library/Developer/CommandLineTools; do
+            otool -l "$PREFIX/bin/swift-driver" | awk '$1 == "path" {print $2}' | { grep -F "$stale" || true; } | while read -r rpath; do
+              install_name_tool -delete_rpath "$rpath" "$PREFIX/bin/swift-driver"
+            done
+          done
+          codesign --force --sign - "$PREFIX/bin/swift-driver"
           rm -f "$PREFIX/bin/swiftc"
           ln -s swift-driver "$PREFIX/bin/swiftc"
           rm -f "$PREFIX/bin/swift"
