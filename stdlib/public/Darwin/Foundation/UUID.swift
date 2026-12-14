@@ -16,7 +16,7 @@ import Darwin.uuid
 
 /// Represents UUID strings, which can be used to uniquely identify types, interfaces, and other items.
 @available(macOS 10.8, iOS 6.0, *)
-public struct UUID : ReferenceConvertible, Hashable, Equatable, CustomStringConvertible {
+public struct UUID : ReferenceConvertible, Hashable, Equatable, CustomStringConvertible, Sendable {
     public typealias ReferenceType = NSUUID
 
     public private(set) var uuid: uuid_t = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
