@@ -233,7 +233,7 @@ static MetadataResponse getSuperclassForMaybeIncompleteMetadata(
     // Pure ObjC classes are already set up, and the code below will not be
     // happy with them.
     if (!classMetadata->isTypeMetadata())
-      return {classMetadata->Superclass, MetadataState::Complete};
+      return {classMetadata->getSuperclassOfAnyClass(), MetadataState::Complete};
 #endif
 
   MetadataState metadataState;
