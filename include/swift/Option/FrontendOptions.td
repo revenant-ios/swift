@@ -830,6 +830,12 @@ def disable_availability_checking : Flag<["-"],
   "disable-availability-checking">,
   HelpText<"Disable checking for potentially unavailable APIs">;
 
+def bundled_swift_runtime : Flag<["-"], "bundled-swift-runtime">,
+  Flags<[FrontendOption, ModuleInterfaceOption]>,
+  HelpText<"The Swift runtime ships with the program instead of the operating "
+           "system, so the features of the compiler's Swift release are "
+           "available at any deployment target">;
+
 def warn_on_potentially_unavailable_enum_case : Flag<["-"],
   "warn-on-potentially-unavailable-enum-case">,
   HelpText<"Deprecated, will be removed in future versions">;

@@ -903,6 +903,9 @@ AvailabilityRange AvailabilityInference::inferForType(Type t) {
 AvailabilityRange ASTContext::getSwiftFutureAvailability() const {
   auto target = LangOpts.Target;
 
+  if (LangOpts.BundledSwiftRuntime)
+    return AvailabilityRange::alwaysAvailable();
+
   auto getFutureAvailabilityRange = []() -> AvailabilityRange {
     return AvailabilityRange(llvm::VersionTuple(99, 99, 0));
   };
@@ -923,6 +926,9 @@ AvailabilityRange ASTContext::getSwiftFutureAvailability() const {
 AvailabilityRange ASTContext::getSwiftAvailability(unsigned major,
                                                    unsigned minor) const {
   auto target = LangOpts.Target;
+
+  if (LangOpts.BundledSwiftRuntime)
+    return AvailabilityRange::alwaysAvailable();
 
   // Deal with special cases for Swift 5.3 and lower
   if (major == 5 && minor <= 3) {
