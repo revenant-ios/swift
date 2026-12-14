@@ -259,9 +259,9 @@ extension DispatchSourceProtocol {
 		_swift_dispatch_source_set_registration_handler(self as! DispatchSource, handler._block)
 	}
 
-	@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+	@available(macOS 10.12, *)
 	public func activate() {
-		(self as! DispatchSource).activate()
+		_swift_dispatch_activate(self as! DispatchSource)
 	}
 
 	public func cancel() {

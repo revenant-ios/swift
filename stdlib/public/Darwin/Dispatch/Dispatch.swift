@@ -15,28 +15,28 @@
 
 /// dispatch_assert
 
-@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+@available(macOS 10.12, *)
 public enum DispatchPredicate {
 	case onQueue(DispatchQueue)
 	case onQueueAsBarrier(DispatchQueue)
 	case notOnQueue(DispatchQueue)
 }
 
-@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+@available(macOS 10.12, *)
 public func _dispatchPreconditionTest(_ condition: DispatchPredicate) -> Bool {
 	switch condition {
 	case .onQueue(let q):
-		__dispatch_assert_queue(q)
+		_swift_dispatch_assert_queue(q)
 	case .onQueueAsBarrier(let q):
-		__dispatch_assert_queue_barrier(q)
+		_swift_dispatch_assert_queue_barrier(q)
 	case .notOnQueue(let q):
-		__dispatch_assert_queue_not(q)
+		_swift_dispatch_assert_queue_not(q)
 	}
 	return true
 }
 
 @_transparent
-@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+@available(macOS 10.12, *)
 public func dispatchPrecondition(condition: @autoclosure () -> DispatchPredicate) {
 	// precondition is able to determine release-vs-debug asserts where the overlay
 	// cannot, so formulating this into a call that we can call with precondition()

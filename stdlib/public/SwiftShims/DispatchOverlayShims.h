@@ -62,6 +62,43 @@ _swift_dispatch_get_global_queue(long identifier, unsigned long flags) {
   return revenant_dispatch_get_global_queue(identifier, flags);
 }
 
+void revenant_dispatch_assert_queue(dispatch_queue_t queue) __asm("_dispatch_assert_queue$V2");
+void revenant_assert_queue_barrier(dispatch_queue_t queue) __asm("_dispatch_assert_queue_barrier");
+void revenant_assert_queue_not(dispatch_queue_t queue) __asm("_dispatch_assert_queue_not$V2");
+dispatch_queue_attr_t _Nullable revenant_queue_attr_make_initially_inactive(dispatch_queue_attr_t _Nullable attr) __asm("_dispatch_queue_attr_make_initially_inactive");
+dispatch_queue_attr_t _Nullable revenant_queue_attr_make_with_autorelease_frequency(dispatch_queue_attr_t _Nullable attr, dispatch_autorelease_frequency_t frequency) __asm("_dispatch_queue_attr_make_with_autorelease_frequency");
+void revenant_dispatch_activate(dispatch_object_t object) __asm("_dispatch_activate");
+
+static inline void
+_swift_dispatch_assert_queue(dispatch_queue_t queue) {
+  revenant_dispatch_assert_queue(queue);
+}
+
+static inline void
+_swift_dispatch_assert_queue_barrier(dispatch_queue_t queue) {
+  revenant_assert_queue_barrier(queue);
+}
+
+static inline void
+_swift_dispatch_assert_queue_not(dispatch_queue_t queue) {
+  revenant_assert_queue_not(queue);
+}
+
+static inline dispatch_queue_attr_t _Nullable
+_swift_dispatch_queue_attr_make_initially_inactive(dispatch_queue_attr_t _Nullable attr) {
+  return revenant_queue_attr_make_initially_inactive(attr);
+}
+
+static inline dispatch_queue_attr_t _Nullable
+_swift_dispatch_queue_attr_make_with_autorelease_frequency(dispatch_queue_attr_t _Nullable attr, dispatch_autorelease_frequency_t frequency) {
+  return revenant_queue_attr_make_with_autorelease_frequency(attr, frequency);
+}
+
+static inline void
+_swift_dispatch_activate(dispatch_source_t source) {
+  revenant_dispatch_activate(source);
+}
+
 static inline dispatch_queue_t
 _swift_dispatch_get_main_queue(void) {
   return dispatch_get_main_queue();

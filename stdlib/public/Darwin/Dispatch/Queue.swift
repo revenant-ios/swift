@@ -30,7 +30,7 @@ extension DispatchQueue {
 
 		public static let concurrent = Attributes(rawValue: 1<<1)
 
-		@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+		@available(macOS 10.12, *)
 		public static let initiallyInactive = Attributes(rawValue: 1<<2)
 
 		fileprivate func _attr() -> __OS_dispatch_queue_attr? {
@@ -39,10 +39,8 @@ extension DispatchQueue {
 			if self.contains(.concurrent) {
 				attr = _swift_dispatch_queue_concurrent()
 			}
-			if #available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *) {
-				if self.contains(.initiallyInactive) {
-					attr = __dispatch_queue_attr_make_initially_inactive(attr)
-				}
+			if self.contains(.initiallyInactive) {
+				attr = _swift_dispatch_queue_attr_make_initially_inactive(attr)
 			}
 			return attr
 		}
@@ -86,18 +84,14 @@ extension DispatchQueue {
 	public enum AutoreleaseFrequency {
 		case inherit
 
-		@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+		@available(macOS 10.12, *)
 		case workItem
 
-		@available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *)
+		@available(macOS 10.12, *)
 		case never
 
 		internal func _attr(attr: __OS_dispatch_queue_attr?) -> __OS_dispatch_queue_attr? {
-			if #available(macOS 10.12, iOS 10.0, tvOS 10.0, watchOS 3.0, *) {
-				return __dispatch_queue_attr_make_with_autorelease_frequency(attr, self._rawValue)
-			} else {
-				return attr
-			}
+			return _swift_dispatch_queue_attr_make_with_autorelease_frequency(attr, self._rawValue)
 		}
 
 		internal var _rawValue: __dispatch_autorelease_frequency_t {
