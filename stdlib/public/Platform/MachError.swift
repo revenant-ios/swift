@@ -13,6 +13,7 @@
 #if (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)) && _runtime(_ObjC)
 /// Enumeration describing Mach error codes.
 @objc
+@nonexhaustive
 public enum MachErrorCode : Int32 {
   case success                  = 0
 

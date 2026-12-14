@@ -14,6 +14,7 @@
 
 /// Enumeration describing POSIX error codes.
 @objc
+@nonexhaustive
 public enum POSIXErrorCode: Int32, Sendable {
   /// Operation not permitted.
   case EPERM           = 1
