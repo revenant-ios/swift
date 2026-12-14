@@ -1373,12 +1373,6 @@ def availability_target_version
   HelpText<"Check availability against <version> instead of the deployment "
            "target; code generation keeps the deployment target">;
 
-def application_availability_floor
-  : Separate<["-"], "application-availability-floor">,
-  MetaVarName<"<version>">, Flags<[FrontendOption, ModuleInterfaceOption]>,
-  HelpText<"Check references to declarations outside the system modules as "
-           "if the deployment target were at least this version">;
-
 def target_sdk_name : Separate<["-"], "target-sdk-name">,
   HelpText<"Canonical name of the target SDK used for compilation">;
 
