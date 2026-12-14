@@ -1,0 +1,44 @@
+name: Follow Swift releases
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Carry the patched commits to the newest Swift release
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+        run: |
+          UPSTREAM="https://github.com/swiftlang/${GITHUB_REPOSITORY#*/}.git"
+          CURRENT="${GITHUB_REF_NAME#patched/}"
+          LATEST=$(git ls-remote --tags --refs https://github.com/swiftlang/swift.git 'refs/tags/swift-*-RELEASE' | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          echo "current $CURRENT, latest $LATEST"
+          if [ "$LATEST" = "$CURRENT" ] || git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY.git" "patched/$LATEST" >/dev/null; then
+            echo "nothing to carry"
+            exit 0
+          fi
+          git init -q fork
+          cd fork
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --filter=blob:none origin "refs/heads/$GITHUB_REF_NAME:refs/remotes/origin/$GITHUB_REF_NAME" "refs/tags/$CURRENT:refs/tags/$CURRENT"
+          git fetch -q --filter=blob:none "$UPSTREAM" "refs/tags/$LATEST:refs/tags/$LATEST"
+          git checkout -q -b "patched/$LATEST" "$LATEST"
+          if ! git cherry-pick "$CURRENT..origin/$GITHUB_REF_NAME"; then
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "The patched commits do not apply to $LATEST" \
+              --body "Carrying the commits of $GITHUB_REF_NAME onto $LATEST stopped at $(git rev-parse --short CHERRY_PICK_HEAD) with conflicts in:
+
+          $CONFLICTS"
+            exit 1
+          fi
+          git push origin "refs/tags/$LATEST" "patched/$LATEST"
