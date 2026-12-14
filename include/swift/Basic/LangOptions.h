@@ -176,6 +176,8 @@ namespace swift {
     /// deployment target.
     llvm::VersionTuple MinimumInliningTargetVersion;
 
+    std::optional<llvm::VersionTuple> ApplicationAvailabilityFloor;
+
     /// The alternate name to use for the entry point instead of main.
     std::optional<std::string> entryPointFunctionName;
 
