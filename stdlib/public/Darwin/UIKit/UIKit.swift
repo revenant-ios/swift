@@ -361,6 +361,7 @@ extension UIFont.TextStyle {
 }
 
 #if !os(watchOS) // UIContentSizeCategory not available on watchOS
+@available(iOS 7.0, tvOS 9.0, *)
 extension UIContentSizeCategory {
 
     @available(iOS 11.0, tvOS 11.0,  *)
