@@ -20,7 +20,7 @@ import Darwin
 extension CGAffineTransform: Equatable {
   public static func ==(lhs: CGAffineTransform,
                         rhs: CGAffineTransform) -> Bool {
-    return lhs.__equalTo(rhs)
+    return CGAffineTransformEqualToTransform(lhs, rhs)
   }
 }
 
@@ -252,7 +252,7 @@ public extension CGPoint {
   
   init?(dictionaryRepresentation dict: CFDictionary) {
     var point = CGPoint()
-    if CGPoint.__setFromDictionaryRepresentation(dict, &point) {
+    if CGPointMakeWithDictionaryRepresentation(dict, &point) {
       self = point
     } else {
       return nil
@@ -319,7 +319,7 @@ public extension CGSize {
 
   init?(dictionaryRepresentation dict: CFDictionary) {
     var size = CGSize()
-    if CGSize.__setFromDictionaryRepresentation(dict, &size) {
+    if CGSizeMakeWithDictionaryRepresentation(dict, &size) {
       self = size
     } else {
       return nil
@@ -442,7 +442,7 @@ public extension CGRect {
 
   init?(dictionaryRepresentation dict: CFDictionary) {
     var rect = CGRect()
-    if CGRect.__setFromDictionaryRepresentation(dict, &rect) {
+    if CGRectMakeWithDictionaryRepresentation(dict, &rect) {
       self = rect
     } else {
       return nil
@@ -455,8 +455,7 @@ public extension CGRect {
   {
     var slice = CGRect.zero
     var remainder = CGRect.zero
-    self.__divided(slice: &slice, remainder: &remainder, atDistance: atDistance,
-           from: fromEdge)
+    __CGRectDivide(self, &slice, &remainder, atDistance, fromEdge)
     return (slice, remainder)
   }
 
@@ -494,7 +493,7 @@ extension CGRect : CustomDebugStringConvertible {
 extension CGRect : Equatable {
   @_transparent // @fragile
   public static func == (lhs: CGRect, rhs: CGRect) -> Bool {
-    return lhs.equalTo(rhs)
+    return CGRectEqualToRect(lhs, rhs)
   }
 }
 
