@@ -38,6 +38,11 @@ jobs:
           echo "TREE=$RUNNER_TEMP/tree" >> "$GITHUB_ENV"
           echo "PREFIX=$RUNNER_TEMP/install" >> "$GITHUB_ENV"
           echo "NAME=${GITHUB_REF_NAME#patched/}-${GITHUB_SHA::7}-macos-arm64" >> "$GITHUB_ENV"
+          echo "PYTHONDONTWRITEBYTECODE=1" >> "$GITHUB_ENV"
+          C_MAPS="-ffile-prefix-map=$RUNNER_TEMP/tree=/revenant-build -fdebug-prefix-map=$RUNNER_TEMP/tree=/revenant-build -ffile-prefix-map=$RUNNER_TEMP=/revenant-tmp -fdebug-prefix-map=$RUNNER_TEMP=/revenant-tmp -ffile-prefix-map=$HOME=/revenant-home -fdebug-prefix-map=$HOME=/revenant-home"
+          echo "CFLAGS=$C_MAPS" >> "$GITHUB_ENV"
+          echo "CXXFLAGS=$C_MAPS" >> "$GITHUB_ENV"
+          echo "SWIFT_MAPS=-file-prefix-map $RUNNER_TEMP/tree=/revenant-build -debug-prefix-map $RUNNER_TEMP/tree=/revenant-build -file-prefix-map $RUNNER_TEMP=/revenant-tmp -debug-prefix-map $RUNNER_TEMP=/revenant-tmp -file-prefix-map $HOME=/revenant-home -debug-prefix-map $HOME=/revenant-home" >> "$GITHUB_ENV"
           cmake --version
           ninja --version
 
@@ -130,6 +135,7 @@ jobs:
           COMMON="-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_OSX_SYSROOT=$SDK -DCMAKE_OSX_ARCHITECTURES=$ARCH -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0"
           cmake -S swift -B "$BUILD/swift" $COMMON \
             -DCMAKE_Swift_COMPILER="$BOOT/bin/swiftc" \
+            -DCMAKE_Swift_FLAGS="$SWIFT_MAPS" \
             -DCMAKE_INSTALL_PREFIX="$PREFIX" \
             -DLLVM_DIR="$BUILD/llvm/lib/cmake/llvm" \
             -DClang_DIR="$BUILD/llvm/lib/cmake/clang" \
@@ -163,8 +169,12 @@ jobs:
         run: |
           BUILD="$TREE/build"
           rm -f "$TREE/swift-driver/Package.resolved"
+          MAPS=()
+          for pair in "$TREE=/revenant-build" "$RUNNER_TEMP=/revenant-tmp" "$HOME=/revenant-home"; do
+            MAPS+=(-Xswiftc -file-prefix-map -Xswiftc "$pair" -Xswiftc -debug-prefix-map -Xswiftc "$pair" -Xcc "-ffile-prefix-map=$pair" -Xcc "-fdebug-prefix-map=$pair")
+          done
           SWIFTCI_USE_LOCAL_DEPS=1 "$BOOT/bin/swift-build" -c release --product swift-driver \
-            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver"
+            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver" "${MAPS[@]}"
           cp "$BUILD/driver/release/swift-driver" "$PREFIX/bin/swift-driver"
           rm -f "$PREFIX/bin/swiftc"
           ln -s swift-driver "$PREFIX/bin/swiftc"
@@ -222,6 +232,11 @@ jobs:
           if client "$FLOOR/plain.swift"; then echo "without the floor a declaration at iOS 13 must still be refused at iOS 6.0"; exit 1; fi
           grep -qF "only available in iOS 13" "$TRANSCRIPT" || { echo "the plain refusal does not say iOS 13"; cat "$TRANSCRIPT"; exit 1; }
           rm -rf "$CHECK"
+
+      - name: Paths
+        run: |
+          HITS=$(grep -rlaF -e "$TREE" -e "$RUNNER_TEMP" -e "$HOME" -e "/Users/" "$PREFIX" || true)
+          if [ -n "$HITS" ]; then echo "the install carries a path of the build machine:"; echo "$HITS"; exit 1; fi
 
       - name: Archive
         run: |
