@@ -574,6 +574,7 @@ extension CGContext {
 //===----------------------------------------------------------------------===//
 
 // TODO: Make this a nested type (CGPath.FillRule)
+@nonexhaustive
 public enum CGPathFillRule: Int {
   /// Nonzero winding number fill rule.
   /// 
