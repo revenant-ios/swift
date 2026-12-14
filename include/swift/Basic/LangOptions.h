@@ -203,9 +203,9 @@ namespace swift {
     /// Disable API availability checking.
     bool DisableAvailabilityChecking = false;
 
-    /// The Swift runtime ships with the program, not with the operating
-    /// system the program is deployed to.
-    bool BundledSwiftRuntime = false;
+    /// The system the program runs on provides the Swift runtime of this
+    /// compiler's release, whatever the deployment target.
+    bool CurrentSwiftRuntime = false;
 
     /// Optimization mode for unavailable declarations.
     std::optional<UnavailableDeclOptimization> UnavailableDeclOptimizationMode;
