@@ -87,7 +87,7 @@ jobs:
           fetch cmark https://github.com/swiftlang/swift-cmark/archive/924936d0427cb25a61169739a7660230bffa6ea6.tar.gz 1c51659bd47c34df1c8976f893adc43ba039a98f6eac4fa95d53d1e08ba6072a
           fetch swift-syntax https://github.com/swiftlang/swift-syntax/archive/050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf.tar.gz 2112986ef9432364bc75f400e501138eadb3719cb43d15fb861c67d8286f0ad6
           fetch swift-experimental-string-processing https://github.com/swiftlang/swift-experimental-string-processing/archive/bf9cd9a0cfb0481f0825509aeb81ff3135bac250.tar.gz 5579ce5ca464037f2d3247ea52228693ea853892b18f3157402afe904270a7fe
-          fetch swift-driver https://github.com/revenant-ios/swift-driver/archive/afd7fb80cfba3d0362a1802cd3bb2003a26a5462.tar.gz 52c87fa44dd1ca0d3a8ad8461e9b6e8bfefe5f462ae020d9920c119ea63224df
+          fetch swift-driver https://github.com/revenant-ios/swift-driver/archive/1e5e7809ee4ee04e6ee3d30033b156eaa7d7855d.tar.gz 82251924bc0d63dd527ef74d6aba18788f0a80a3790127844b596e967ab3dc9b
           fetch llbuild https://github.com/swiftlang/swift-llbuild/archive/ab6421207b9e4971c94e97c5832a3d8a4cae9092.tar.gz 5e6fffe629dc64dfb68598ee4fe900d09fdf0a0276e2c474b1c344ce30a0fb30
           fetch swift-tools-support-core https://github.com/swiftlang/swift-tools-support-core/archive/d45c8b38d2824498b7863d3d5f0227937a53c177.tar.gz cb6225bf51ec40d1a1db6d45714c8e8c2979169d1c4939526e2afbf969925a3d
           fetch swift-argument-parser https://github.com/apple/swift-argument-parser/archive/cdd0ef3755280949551dc26dee5de9ddeda89f54.tar.gz 9fd79cf85750d846b94290bee96fc47154a13c17b0deacc96ad590d685c572ea
