@@ -214,7 +214,7 @@ static bool shouldSkipDeclInPublicInterface(const Decl *D) {
     return false;
 
   auto constraints = getAvailabilityConstraintsForDecl(
-      D, AvailabilityContext::forDeploymentTarget(ctx));
+      D, AvailabilityContext::forAvailabilityTarget(ctx));
   llvm::SmallVector<AvailabilityDomain, 4> unavailableDomains;
   getRuntimeUnavailableDomains(constraints, unavailableDomains, ctx);
 

@@ -278,7 +278,7 @@ getDeploymentVersion(const AvailabilityDomain &domain, const ASTContext &ctx) {
     return ctx.LangOpts.MinSwiftRuntimeVersion;
   case AvailabilityDomain::Kind::Platform:
     if (domain.isActive(ctx))
-      return ctx.LangOpts.getMinPlatformVersion();
+      return ctx.LangOpts.getAvailabilityTargetVersion();
     return std::nullopt;
   }
 }

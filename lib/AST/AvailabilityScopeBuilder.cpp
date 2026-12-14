@@ -34,7 +34,7 @@ using namespace swift;
 static bool computeContainedByDeploymentTarget(AvailabilityScope *scope,
                                                ASTContext &ctx) {
   return scope->getPlatformAvailabilityRange().isContainedIn(
-      AvailabilityRange::forDeploymentTarget(ctx));
+      AvailabilityRange::forAvailabilityTarget(ctx));
 }
 
 namespace {
@@ -432,13 +432,13 @@ private:
         // the extension, so limit the effective availability to the deployment
         // target.
         effectiveIntroduction.unionWith(
-            AvailabilityRange::forDeploymentTarget(Context));
+            AvailabilityRange::forAvailabilityTarget(Context));
       }
     }
 
     if (shouldConstrainSignatureToDeploymentTarget(decl))
       effectiveIntroduction.intersectWith(
-          AvailabilityRange::forDeploymentTarget(Context));
+          AvailabilityRange::forAvailabilityTarget(Context));
 
     auto availability = getCurrentScope()->getAvailabilityContext();
     availability.constrainWithDeclAndPlatformRange(decl, effectiveIntroduction);
@@ -568,7 +568,7 @@ private:
   AvailabilityScope *
   createImplicitDeclContextForDeploymentTarget(Decl *decl, SourceRange range) {
     auto availability = constrainCurrentAvailabilityWithPlatformRange(
-        AvailabilityRange::forDeploymentTarget(Context));
+        AvailabilityRange::forAvailabilityTarget(Context));
     return AvailabilityScope::createForDeclImplicit(
         Context, decl, getCurrentScope(), availability, range);
   }
@@ -609,7 +609,7 @@ private:
         // Also constrain availability with the decl itself to handle the case
         // where the decl becomes obsolete at the deployment target.
         availability.constrainWithDeclAndPlatformRange(
-            decl, AvailabilityRange::forDeploymentTarget(Context));
+            decl, AvailabilityRange::forAvailabilityTarget(Context));
       }
 
       nodesAndScopes.push_back(

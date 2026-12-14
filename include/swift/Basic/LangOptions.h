@@ -163,6 +163,11 @@ namespace swift {
     /// The SDK version, if known.
     std::optional<llvm::VersionTuple> SDKVersion;
 
+    /// The OS version that availability checking uses in place of the
+    /// deployment target, if set. Code generation still targets the deployment
+    /// target.
+    std::optional<llvm::VersionTuple> AvailabilityTargetVersion;
+
     /// The target variant SDK version, if known.
     std::optional<llvm::VersionTuple> VariantSDKVersion;
 
@@ -726,6 +731,12 @@ namespace swift {
       return getVersionForTriple(Target);
     }
 
+    /// Returns the OS version that availability checking uses: the
+    /// availability target version when set, else the deployment target.
+    llvm::VersionTuple getAvailabilityTargetVersion() const {
+      return AvailabilityTargetVersion.value_or(getMinPlatformVersion());
+    }
+
     /// Sets an implicit platform condition.
     void addPlatformConditionValue(PlatformConditionKind Kind, StringRef Value) {
       assert(!Value.empty());
@@ -831,6 +842,8 @@ namespace swift {
       SmallString<16> Scratch;
       llvm::raw_svector_ostream OS(Scratch);
       OS << EffectiveLanguageVersion;
+      if (AvailabilityTargetVersion)
+        OS << AvailabilityTargetVersion->getAsString();
       return llvm::hash_combine(Target.str(), OS.str());
     }
 

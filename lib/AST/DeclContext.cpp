@@ -1832,7 +1832,7 @@ bool DeclContext::isAlwaysAvailableConformanceContext() const {
   // Check whether the extension is always available relative to the deployment
   // target.
   auto &ctx = getASTContext();
-  auto deploymentTarget = AvailabilityContext::forDeploymentTarget(ctx);
+  auto deploymentTarget = AvailabilityContext::forAvailabilityTarget(ctx);
   auto constraints = getAvailabilityConstraintsForDecl(ext, deploymentTarget);
   return !constraints.getPrimaryConstraint();
 }

@@ -1368,6 +1368,11 @@ def target_sdk_version : Separate<["-"], "target-sdk-version">,
 def target_variant_sdk_version : Separate<["-"], "target-variant-sdk-version">,
   HelpText<"The version of target variant SDK used for compilation">;
 
+def availability_target_version
+  : Separate<["-"], "availability-target-version">, MetaVarName<"<version>">,
+  HelpText<"Check availability against <version> instead of the deployment "
+           "target; code generation keeps the deployment target">;
+
 def application_availability_floor
   : Separate<["-"], "application-availability-floor">,
   MetaVarName<"<version>">, Flags<[FrontendOption, ModuleInterfaceOption]>,

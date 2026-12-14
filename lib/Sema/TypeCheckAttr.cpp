@@ -1878,7 +1878,7 @@ visitObjCImplementationAttr(ObjCImplementationAttr *attr) {
     // While it's possible that @objc @implementation would function with
     // pre-stable runtimes, this isn't a configuration that's been tested or
     // supported.
-    auto deploymentAvailability = AvailabilityRange::forDeploymentTarget(Ctx);
+    auto deploymentAvailability = AvailabilityRange::forAvailabilityTarget(Ctx);
     if (!deploymentAvailability.isContainedIn(Ctx.getSwift50Availability())) {
       auto diag = diagnose(
           attr->getLocation(),
@@ -3370,7 +3370,7 @@ SynthesizeMainFunctionRequest::evaluate(Evaluator &evaluator,
 
   if (!mainFunction) {
     const bool hasAsyncSupport =
-        AvailabilityRange::forDeploymentTarget(context).isContainedIn(
+        AvailabilityRange::forAvailabilityTarget(context).isContainedIn(
             context.getBackDeployedConcurrencyAvailability());
 
     auto location = attr->getLocation();
@@ -5664,7 +5664,7 @@ void AttributeChecker::checkAvailableAttrs(ArrayRef<AvailableAttr *> attrs) {
 
   // Compute availability constraints for the decl, relative to its parent
   // declaration or to the deployment target.
-  auto availabilityContext = AvailabilityContext::forDeploymentTarget(Ctx);
+  auto availabilityContext = AvailabilityContext::forAvailabilityTarget(Ctx);
   if (auto parent = D->parentDeclForAvailability()) {
     auto parentAvailability = AvailabilityContext::forDeclSignature(parent);
     availabilityContext.constrainWithContext(parentAvailability, Ctx);

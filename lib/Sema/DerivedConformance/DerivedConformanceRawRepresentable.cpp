@@ -296,7 +296,7 @@ deriveBodyRawRepresentable_init(AbstractFunctionDecl *initDecl, void *) {
   
   auto parentDC = initDecl->getDeclContext();
   ASTContext &C = parentDC->getASTContext();
-  auto availabilityContext = AvailabilityContext::forDeploymentTarget(C);
+  auto availabilityContext = AvailabilityContext::forAvailabilityTarget(C);
 
   auto nominalTypeDecl = parentDC->getSelfNominalTypeDecl();
   auto enumDecl = cast<EnumDecl>(nominalTypeDecl);

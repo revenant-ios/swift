@@ -2034,7 +2034,7 @@ checkWitnessAvailability(const ValueDecl *requirement, const ValueDecl *witness,
   // majority of cases.
   if (witness->isSPI())
     requiredContext.constrainWithContext(
-        AvailabilityContext::forDeploymentTarget(ctx), ctx);
+        AvailabilityContext::forAvailabilityTarget(ctx), ctx);
 
   // In order to maintain source compatibility, universally unavailable decls
   // are allowed to witness universally unavailable requirements.
@@ -6720,7 +6720,7 @@ static void inferStaticInitializeObjCMetadata(ClassDecl *classDecl) {
   // If the class does not have a custom @objc name and the deployment target
   // supports the objc_getClass() hook, the workaround is unnecessary.
   ASTContext &ctx = classDecl->getASTContext();
-  auto deploymentAvailability = AvailabilityRange::forDeploymentTarget(ctx);
+  auto deploymentAvailability = AvailabilityRange::forAvailabilityTarget(ctx);
   if (deploymentAvailability.isContainedIn(
         ctx.getObjCGetClassHookAvailability()) &&
       !hasExplicitObjCName(classDecl))
@@ -6740,7 +6740,7 @@ static void inferStaticInitializeObjCMetadata(ClassDecl *classDecl) {
   if (classDecl->getParentSourceFile()) {
     auto classAvailability = AvailabilityContext::forDeclSignature(classDecl);
     AvailabilityRange deploymentTarget =
-        AvailabilityRange::forDeploymentTarget(ctx);
+        AvailabilityRange::forAvailabilityTarget(ctx);
 
     if (!deploymentTarget.isContainedIn(classAvailability.getPlatformRange()))
       return;

@@ -568,7 +568,7 @@ static bool checkObjCClassStubAvailability(ASTContext &ctx, const Decl *decl) {
   auto stubAvailability = AvailabilityContext::forPlatformRange(
       getObjCClassStubAvailability(ctx), ctx);
 
-  auto deploymentTarget = AvailabilityContext::forDeploymentTarget(ctx);
+  auto deploymentTarget = AvailabilityContext::forAvailabilityTarget(ctx);
   if (deploymentTarget.isContainedIn(stubAvailability))
     return true;
 

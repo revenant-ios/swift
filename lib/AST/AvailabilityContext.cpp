@@ -155,6 +155,12 @@ AvailabilityContext::forDeploymentTarget(const ASTContext &ctx) {
       AvailabilityRange::forDeploymentTarget(ctx), ctx);
 }
 
+AvailabilityContext
+AvailabilityContext::forAvailabilityTarget(const ASTContext &ctx) {
+  return AvailabilityContext::forPlatformRange(
+      AvailabilityRange::forAvailabilityTarget(ctx), ctx);
+}
+
 static AvailabilityContext
 contextForLocationInSourceFile(SourceLoc loc, SourceFile *sf,
                                AvailabilityContext baseAvailability,

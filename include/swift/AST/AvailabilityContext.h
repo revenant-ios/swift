@@ -65,6 +65,11 @@ public:
   /// set to the deployment target.
   static AvailabilityContext forDeploymentTarget(const ASTContext &ctx);
 
+  /// Retrieves an `AvailabilityContext` with the platform availability range
+  /// set to the availability target, which is the deployment target unless
+  /// -availability-target-version is set.
+  static AvailabilityContext forAvailabilityTarget(const ASTContext &ctx);
+
   /// Returns the most refined `AvailabilityContext` for the given source
   /// location. If `refinedScope` is not `nullptr`, it will be set to the most
   /// refined scope that contains the location.

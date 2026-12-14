@@ -213,6 +213,11 @@ public:
   static AvailabilityRange forDeploymentTarget(const ASTContext &Ctx);
 
   /// Creates a context that imposes the constraints of the ASTContext's
+  /// availability target, which is the deployment target unless
+  /// -availability-target-version is set.
+  static AvailabilityRange forAvailabilityTarget(const ASTContext &Ctx);
+
+  /// Creates a context that imposes the constraints of the ASTContext's
   /// inlining target (i.e. minimum inlining version).
   static AvailabilityRange forInliningTarget(const ASTContext &Ctx);
 

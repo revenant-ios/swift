@@ -62,6 +62,11 @@ AvailabilityRange::forDeploymentTarget(const ASTContext &Ctx) {
   return AvailabilityRange(Ctx.LangOpts.getMinPlatformVersion());
 }
 
+AvailabilityRange
+AvailabilityRange::forAvailabilityTarget(const ASTContext &Ctx) {
+  return AvailabilityRange(Ctx.LangOpts.getAvailabilityTargetVersion());
+}
+
 AvailabilityRange AvailabilityRange::forInliningTarget(const ASTContext &Ctx) {
   return AvailabilityRange(Ctx.LangOpts.MinimumInliningTargetVersion);
 }
@@ -416,7 +421,7 @@ bool Decl::isUnavailableInCurrentSwiftVersion() const {
 }
 
 std::optional<SemanticAvailableAttr> Decl::getUnavailableAttr() const {
-  auto context = AvailabilityContext::forDeploymentTarget(getASTContext());
+  auto context = AvailabilityContext::forAvailabilityTarget(getASTContext());
   if (auto constraint = getAvailabilityConstraintsForDecl(this, context)
                             .getPrimaryConstraint()) {
     if (constraint->isUnavailable())

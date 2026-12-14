@@ -251,7 +251,7 @@ bool swift::isOverrideBasedOnType(const ValueDecl *decl, Type declTy,
 static bool isUnavailableInAllVersions(ValueDecl *decl) {
   ASTContext &ctx = decl->getASTContext();
 
-  auto deploymentContext = AvailabilityContext::forDeploymentTarget(ctx);
+  auto deploymentContext = AvailabilityContext::forAvailabilityTarget(ctx);
   auto constraints = getAvailabilityConstraintsForDecl(decl, deploymentContext);
   for (auto constraint : constraints) {
     switch (constraint.getReason()) {
