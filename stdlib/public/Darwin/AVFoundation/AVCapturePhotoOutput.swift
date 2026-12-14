@@ -16,7 +16,6 @@ import Foundation
 
 #if os(iOS)
 
-@available(iOS, introduced: 10.0)
 extension AVCapturePhotoOutput {
   @available(swift, obsoleted: 4.0)
   @available(iOS, introduced: 10.0)
@@ -61,7 +60,6 @@ extension AVCapturePhotoOutput {
   }
 }
 
-@available(iOS, introduced: 10.0)
 extension AVCapturePhotoSettings {
   @available(swift, obsoleted: 4.0)
   @available(iOS, introduced: 10.0)

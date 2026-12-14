@@ -16,17 +16,14 @@ import Foundation
 
 #if os(iOS)
 
-@available(iOS, introduced: 10.0)
 extension AVCaptureDevice.Format {
   @available(swift, obsoleted: 4.0)
-  @available(iOS, introduced: 10.0)
   @nonobjc
   public var supportedColorSpaces: [NSNumber]! {
     return __supportedColorSpaces
   }
   
   @available(swift, introduced: 4.0)
-  @available(iOS, introduced: 10.0)
   @nonobjc
   public var supportedColorSpaces: [AVCaptureColorSpace] {
     return __supportedColorSpaces.map { AVCaptureColorSpace(rawValue: $0.intValue)! }
