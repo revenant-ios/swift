@@ -1323,6 +1323,7 @@ public enum FloatingPointClassification: Sendable {
 }
 
 /// A rule for rounding a floating-point number.
+@nonexhaustive
 public enum FloatingPointRoundingRule: Sendable {
   /// Round to the closest allowed value; if two values are equally close, the
   /// one with greater magnitude is chosen.

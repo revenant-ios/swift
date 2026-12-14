@@ -869,6 +869,7 @@ extension Unicode {
   /// The general category of a scalar is its "first-order, most usual
   /// categorization". It does not attempt to cover multiple uses of some
   /// scalars, such as the use of letters to represent Roman numerals.
+  @nonexhaustive
   public enum GeneralCategory: Sendable {
 
     /// An uppercase letter.
@@ -1446,6 +1447,7 @@ extension Unicode {
   /// Some letterlike scalars used in numeric systems, such as Greek or Latin
   /// letters, do not have a non-nil numeric type, in order to prevent programs
   /// from incorrectly interpreting them as numbers in non-numeric contexts.
+  @nonexhaustive
   public enum NumericType: Sendable {
 
     /// A digit that is commonly understood to form base-10 numbers.

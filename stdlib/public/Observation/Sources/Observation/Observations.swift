@@ -18,6 +18,7 @@ import _Concurrency
 /// starting from the willSet of the first mutation to the next suspension point of the safe access.
 @available(SwiftStdlib 6.2, *)
 public struct Observations<Element: Sendable, Failure: Error>: AsyncSequence, Sendable {
+  @nonexhaustive
   public enum Iteration: Sendable {
     case next(Element)
     case finish
