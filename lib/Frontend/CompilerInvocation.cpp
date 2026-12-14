@@ -1752,9 +1752,6 @@ static bool ParseLangArgs(LangOptions &Opts, ArgList &Args,
   if (auto vers = parseVersionArg(OPT_availability_target_version))
     Opts.AvailabilityTargetVersion = *vers;
 
-  if (auto vers = parseVersionArg(OPT_application_availability_floor))
-    Opts.ApplicationAvailabilityFloor = *vers;
-
   // Get the SDK name.
   if (Arg *A = Args.getLastArg(options::OPT_target_sdk_name)) {
     Opts.SDKName = A->getValue();
