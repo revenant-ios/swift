@@ -1,0 +1,237 @@
+name: iOS Swift toolchain
+
+on:
+  push:
+    branches: ["patched/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 360
+    steps:
+      - name: Tools
+        run: |
+          fetch() {
+            rm -rf "$RUNNER_TEMP/download/$1"
+            mkdir -p "$RUNNER_TEMP/download/$1"
+            curl -fsSL -o "$RUNNER_TEMP/download/$1/archive" "$2"
+            echo "$3  $RUNNER_TEMP/download/$1/archive" | shasum -a 256 -c -
+          }
+          fetch cmake https://cmake.org/files/v4.5/cmake-4.5.1-macos-universal.tar.gz e1fb288543e4eb2a410e385ecebc64323bda51f0205782f2b094ccd5d572ca2d
+          mkdir -p "$RUNNER_TEMP/tools/cmake"
+          tar -xzf "$RUNNER_TEMP/download/cmake/archive" -C "$RUNNER_TEMP/tools/cmake"
+          fetch ninja https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b
+          mkdir -p "$RUNNER_TEMP/tools/ninja"
+          unzip -q "$RUNNER_TEMP/download/ninja/archive" -d "$RUNNER_TEMP/tools/ninja"
+          rm -rf "$RUNNER_TEMP/download"
+          echo "$RUNNER_TEMP/tools/cmake/cmake-4.5.1-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/tools/ninja" >> "$GITHUB_PATH"
+          echo "BOOT=$RUNNER_TEMP/bootstrap" >> "$GITHUB_ENV"
+          echo "TREE=$RUNNER_TEMP/tree" >> "$GITHUB_ENV"
+          echo "PREFIX=$RUNNER_TEMP/install" >> "$GITHUB_ENV"
+          echo "NAME=${GITHUB_REF_NAME#patched/}-${GITHUB_SHA::7}-macos-arm64" >> "$GITHUB_ENV"
+          cmake --version
+          ninja --version
+
+      - name: Bootstrap Swift
+        run: |
+          rm -rf "$RUNNER_TEMP/download/bootstrap" "$BOOT" "$RUNNER_TEMP/bootstrap-expanded"
+          mkdir -p "$RUNNER_TEMP/download/bootstrap"
+          curl -fsSL -o "$RUNNER_TEMP/download/bootstrap/swift.pkg" https://download.swift.org/swift-6.4.0-release/xcode/swift-6.4.0-RELEASE/swift-6.4.0-RELEASE-osx.pkg
+          echo "8fd03185b98fe27f54a54631c2449decf75d5b466ce8e34abbd414141063c6aa  $RUNNER_TEMP/download/bootstrap/swift.pkg" | shasum -a 256 -c -
+          pkgutil --expand-full "$RUNNER_TEMP/download/bootstrap/swift.pkg" "$RUNNER_TEMP/bootstrap-expanded"
+          PAYLOAD=$(ls -d "$RUNNER_TEMP"/bootstrap-expanded/*.pkg/Payload | head -1)
+          for item in usr/bin/swift-frontend usr/bin/swift-driver usr/bin/swift-package usr/lib/swift/host usr/lib/swift/shims usr/lib/swift/apinotes usr/lib/swift/module.modulemap usr/lib/swift/pm usr/lib/swift/macosx usr/lib/clang usr/share/pm; do
+            test -e "$PAYLOAD/$item" || { echo "the swift.org 6.4.0 toolchain has no $item"; exit 1; }
+            mkdir -p "$BOOT/$(dirname "${item#usr/}")"
+            cp -RP "$PAYLOAD/$item" "$BOOT/${item#usr/}"
+          done
+          ln -s swift-driver "$BOOT/bin/swiftc"
+          ln -s swift-package "$BOOT/bin/swift-build"
+          CLANG=$(basename "$(ls -d "$BOOT"/lib/clang/* | head -1)")
+          ln -s "../clang/$CLANG" "$BOOT/lib/swift/clang"
+          rm -rf "$RUNNER_TEMP/download/bootstrap" "$RUNNER_TEMP/bootstrap-expanded"
+          "$BOOT/bin/swiftc" --version | grep -qF "swift-6.4-RELEASE"
+
+      - name: Sources
+        run: |
+          fetch() {
+            rm -rf "$RUNNER_TEMP/download/$1"
+            mkdir -p "$RUNNER_TEMP/download/$1/unpacked"
+            curl -fsSL -o "$RUNNER_TEMP/download/$1/archive.tar.gz" "$2"
+            echo "$3  $RUNNER_TEMP/download/$1/archive.tar.gz" | shasum -a 256 -c -
+            tar -xzf "$RUNNER_TEMP/download/$1/archive.tar.gz" -C "$RUNNER_TEMP/download/$1/unpacked"
+            rm "$RUNNER_TEMP/download/$1/archive.tar.gz"
+            local roots
+            roots=$(ls -A "$RUNNER_TEMP/download/$1/unpacked")
+            test "$(echo "$roots" | wc -l | tr -d ' ')" = 1 || { echo "the archive of $1 does not unpack into one folder"; exit 1; }
+            mkdir -p "$TREE"
+            mv "$RUNNER_TEMP/download/$1/unpacked/$roots" "$TREE/$1"
+            rm -rf "$RUNNER_TEMP/download/$1"
+          }
+          fetch swift https://github.com/revenant-ios/swift/archive/5e15b0d6b45dc06a65285f80e3a62cf610b5d42b.tar.gz 2f9d73155d93ce903edac9d2151b4a19de63c0545eb3345967a4d57de4f6a397
+          fetch llvm-project https://github.com/revenant-ios/llvm-project/archive/7769637435e648222c0f9d3bcdb96ac6409fedcf.tar.gz 3769766081f473cf1b87a733651102ee9c0e9e5f2f84d516d701c3f0b06d716d
+          fetch cmark https://github.com/swiftlang/swift-cmark/archive/924936d0427cb25a61169739a7660230bffa6ea6.tar.gz 1c51659bd47c34df1c8976f893adc43ba039a98f6eac4fa95d53d1e08ba6072a
+          fetch swift-syntax https://github.com/swiftlang/swift-syntax/archive/050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf.tar.gz 2112986ef9432364bc75f400e501138eadb3719cb43d15fb861c67d8286f0ad6
+          fetch swift-experimental-string-processing https://github.com/swiftlang/swift-experimental-string-processing/archive/bf9cd9a0cfb0481f0825509aeb81ff3135bac250.tar.gz 5579ce5ca464037f2d3247ea52228693ea853892b18f3157402afe904270a7fe
+          fetch swift-driver https://github.com/revenant-ios/swift-driver/archive/aa3701d7549f9464ea67549b5b01ff9142a55be0.tar.gz 5871f42ba839c28a1f25bf2c2701e7f9d3d356894dab4e1b63cfbb7db058ce13
+          fetch llbuild https://github.com/swiftlang/swift-llbuild/archive/ab6421207b9e4971c94e97c5832a3d8a4cae9092.tar.gz 5e6fffe629dc64dfb68598ee4fe900d09fdf0a0276e2c474b1c344ce30a0fb30
+          fetch swift-tools-support-core https://github.com/swiftlang/swift-tools-support-core/archive/d45c8b38d2824498b7863d3d5f0227937a53c177.tar.gz cb6225bf51ec40d1a1db6d45714c8e8c2979169d1c4939526e2afbf969925a3d
+          fetch swift-argument-parser https://github.com/apple/swift-argument-parser/archive/cdd0ef3755280949551dc26dee5de9ddeda89f54.tar.gz 9fd79cf85750d846b94290bee96fc47154a13c17b0deacc96ad590d685c572ea
+          fetch swift-toolchain-sqlite https://github.com/swiftlang/swift-toolchain-sqlite/archive/b45b80b943e88db3cb8ddea798fa3fa9912375ff.tar.gz fcc0424385cd5f2a95263acca353590a85490f5a68d0a16a783bc52a57820998
+          rm -rf "$RUNNER_TEMP/download"
+
+      - name: Build cmark, LLVM and clang
+        run: |
+          BUILD="$TREE/build"
+          SDK=$(xcrun --sdk macosx --show-sdk-path)
+          ARCH=$(uname -m)
+          WIDTH=$(sysctl -n hw.ncpu)
+          COMPILE=8
+          test "$WIDTH" -lt 8 && COMPILE=$WIDTH
+          LINK=$(( $(sysctl -n hw.memsize) / (10 * 1073741824) ))
+          test "$LINK" -gt "$WIDTH" && LINK=$WIDTH
+          test "$LINK" -lt 1 && LINK=1
+          cd "$TREE"
+          COMMON="-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_OSX_SYSROOT=$SDK -DCMAKE_OSX_ARCHITECTURES=$ARCH -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0"
+          cmake -S cmark -B "$BUILD/cmark" $COMMON -DCMARK_THREADING=ON -DBUILD_TESTING=OFF
+          ninja -C "$BUILD/cmark" -j "$COMPILE"
+          cmake -S llvm-project/llvm -B "$BUILD/llvm" $COMMON \
+            -DLLVM_ENABLE_ASSERTIONS=OFF -DLLVM_TARGETS_TO_BUILD="AArch64;ARM" -DLLVM_ENABLE_PROJECTS=clang \
+            -DLLVM_ENABLE_RUNTIMES= -DLLVM_TOOL_SWIFT_BUILD=FALSE -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF \
+            -DLLVM_BUILD_TOOLS=OFF -DCLANG_BUILD_TOOLS=ON -DLLVM_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_TESTS=OFF \
+            -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_DOCS=OFF -DCLANG_INCLUDE_DOCS=OFF \
+            -DLLVM_ENABLE_ZLIB=ON -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_LIBEDIT=OFF \
+            -DLLVM_ENABLE_LIBPFM=OFF -DLLVM_ENABLE_Z3_SOLVER=OFF -DLLVM_ENABLE_CURL=OFF -DLLVM_ENABLE_HTTPLIB=OFF \
+            -DLLVM_PARALLEL_COMPILE_JOBS=8 -DLLVM_PARALLEL_LINK_JOBS="$LINK" -DCLANG_VENDOR=Apple \
+            -DCLANG_VENDOR_UTI=com.apple.compilers.llvm.clang -DPACKAGE_VERSION=21.0.0
+          ninja -C "$BUILD/llvm" -j "$COMPILE"
+
+      - name: Build Swift
+        run: |
+          BUILD="$TREE/build"
+          SDK=$(xcrun --sdk macosx --show-sdk-path)
+          ARCH=$(uname -m)
+          WIDTH=$(sysctl -n hw.ncpu)
+          COMPILE=8
+          test "$WIDTH" -lt 8 && COMPILE=$WIDTH
+          LINK=$(( $(sysctl -n hw.memsize) / (10 * 1073741824) ))
+          test "$LINK" -gt "$WIDTH" && LINK=$WIDTH
+          test "$LINK" -lt 1 && LINK=1
+          cd "$TREE"
+          COMMON="-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_OSX_SYSROOT=$SDK -DCMAKE_OSX_ARCHITECTURES=$ARCH -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0"
+          cmake -S swift -B "$BUILD/swift" $COMMON \
+            -DCMAKE_Swift_COMPILER="$BOOT/bin/swiftc" \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+            -DLLVM_DIR="$BUILD/llvm/lib/cmake/llvm" \
+            -DClang_DIR="$BUILD/llvm/lib/cmake/clang" \
+            -DSWIFT_PATH_TO_CMARK_SOURCE="$TREE/cmark" \
+            -DSWIFT_PATH_TO_CMARK_BUILD="$BUILD/cmark" \
+            -DSWIFT_PATH_TO_SWIFT_SYNTAX_SOURCE="$TREE/swift-syntax" \
+            -DSWIFT_PATH_TO_STRING_PROCESSING_SOURCE="$TREE/swift-experimental-string-processing" \
+            -DSWIFT_BUILD_SWIFT_SYNTAX=ON -DSWIFT_ENABLE_SWIFT_IN_SWIFT=ON -DBOOTSTRAPPING_MODE=HOSTTOOLS \
+            -DLLVM_ENABLE_ASSERTIONS=OFF -DSWIFT_STDLIB_ASSERTIONS=OFF \
+            -DSWIFT_HOST_VARIANT=macosx -DSWIFT_HOST_VARIANT_SDK=OSX -DSWIFT_HOST_VARIANT_ARCH="$ARCH" \
+            -DSWIFT_HOST_TRIPLE="$ARCH-apple-macosx13.0" \
+            -DSWIFT_DARWIN_DEPLOYMENT_VERSION_OSX=13.0 -DSWIFT_SDKS=OSX -DSWIFT_PRIMARY_VARIANT_SDK=OSX \
+            -DSWIFT_PRIMARY_VARIANT_ARCH="$ARCH" -DSWIFT_DARWIN_SUPPORTED_ARCHS="$ARCH" \
+            -DSWIFT_INCLUDE_TOOLS=ON -DSWIFT_BUILD_DYNAMIC_STDLIB=OFF -DSWIFT_BUILD_STATIC_STDLIB=OFF \
+            -DSWIFT_BUILD_DYNAMIC_SDK_OVERLAY=OFF -DSWIFT_BUILD_STATIC_SDK_OVERLAY=OFF \
+            -DSWIFT_BUILD_STDLIB_EXTRA_TOOLCHAIN_CONTENT=OFF -DSWIFT_BUILD_STDLIB_CXX_MODULE=OFF \
+            -DSWIFT_BUILD_REMOTE_MIRROR=OFF -DSWIFT_BUILD_LIBEXEC=OFF -DSWIFT_BUILD_SOURCEKIT=OFF \
+            -DSWIFT_ENABLE_SOURCEKIT_TESTS=OFF -DSWIFT_INCLUDE_TESTS=OFF -DSWIFT_INCLUDE_TEST_BINARIES=OFF \
+            -DSWIFT_INCLUDE_DOCS=OFF -DSWIFT_BUILD_PERF_TESTSUITE=OFF -DSWIFT_BUILD_REGEX_PARSER_IN_COMPILER=ON \
+            -DSWIFT_ENABLE_EXPERIMENTAL_STRING_PROCESSING=ON -DSWIFT_STDLIB_INSTALL_PARENT_MODULE_FOR_SHIMS=ON \
+            -DSWIFT_ENABLE_EXPERIMENTAL_DISTRIBUTED=ON -DSWIFT_ENABLE_EXPERIMENTAL_PARSER_VALIDATION=ON \
+            -DSWIFT_VENDOR=Apple -DSWIFT_VERSION=6.4 -DSWIFT_PARALLEL_LINK_JOBS="$LINK" \
+            -DSWIFT_INSTALL_COMPONENTS="compiler;compiler-swift-syntax-lib;swift-syntax-lib;clang-resource-dir-symlink;clang-builtin-headers-in-clang-resource-dir;stdlib"
+          ninja -C "$BUILD/swift" -j "$COMPILE" compiler compiler-swift-syntax-lib swift-syntax-lib stdlib copy_shim_headers \
+            SwiftMacros ObservationMacros clang-resource-dir-symlink clang-builtin-headers-in-clang-resource-dir
+          for component in compiler compiler-swift-syntax-lib swift-syntax-lib clang-resource-dir-symlink clang-builtin-headers-in-clang-resource-dir stdlib; do
+            cmake --install "$BUILD/swift" --component "$component"
+          done
+
+      - name: Build the driver and lay out the install
+        run: |
+          BUILD="$TREE/build"
+          rm -f "$TREE/swift-driver/Package.resolved"
+          SWIFTCI_USE_LOCAL_DEPS=1 "$BOOT/bin/swift-build" -c release --product swift-driver \
+            --package-path "$TREE/swift-driver" --scratch-path "$BUILD/driver"
+          cp "$BUILD/driver/release/swift-driver" "$PREFIX/bin/swift-driver"
+          rm -f "$PREFIX/bin/swiftc"
+          ln -s swift-driver "$PREFIX/bin/swiftc"
+          rm -f "$PREFIX/bin/swift"
+          ln -s swift-driver "$PREFIX/bin/swift"
+          SOURCE="$PREFIX/share/swift-source"
+          mkdir -p "$SOURCE"
+          for kept in Runtimes include lib/Demangling lib/Threading stdlib cmake utils LICENSE.txt; do
+            mkdir -p "$(dirname "$SOURCE/$kept")"
+            cp -RP "$TREE/swift/$kept" "$SOURCE/$kept"
+          done
+          mkdir -p "$PREFIX/share/swift-experimental-string-processing"
+          cp -RP "$TREE/swift-experimental-string-processing/Sources" "$PREFIX/share/swift-experimental-string-processing/Sources"
+          cp -P "$TREE/swift-experimental-string-processing/LICENSE.txt" "$PREFIX/share/swift-experimental-string-processing/LICENSE.txt"
+          mkdir -p "$PREFIX/licenses"
+          cp -P "$TREE/swift/LICENSE.txt" "$PREFIX/licenses/LICENSE.txt"
+
+      - name: Check
+        run: |
+          FRONTEND="$PREFIX/bin/swift-frontend"
+          VERSION=$("$PREFIX/bin/swiftc" --version)
+          case "$VERSION" in *"swift-6.4-RELEASE"*) ;; *) echo "swiftc of the swift package reports $VERSION"; exit 1 ;; esac
+          test -f "$PREFIX/share/swift-source/stdlib/public/core/CMakeLists.txt"
+          test -d "$PREFIX/share/swift-experimental-string-processing/Sources/_RegexParser" || { echo "the regular expression sources are not beside the release's"; exit 1; }
+          CHECK="$RUNNER_TEMP/check"
+          rm -rf "$CHECK"
+          mkdir -p "$CHECK"
+          printf '%s\n' 'public struct Int { public var _value: Builtin.Word }' 'public struct Held<let count: Int> { public var value: Int }' > "$CHECK/generic.swift"
+          if "$FRONTEND" -frontend -typecheck -parse-stdlib -module-name Swift -target armv7-apple-ios6.0 "$CHECK/generic.swift"; then
+            echo "the frontend must refuse a feature of this Swift release at iOS 6.0 without -current-swift-runtime"; exit 1
+          fi
+          "$FRONTEND" -frontend -typecheck -parse-stdlib -module-name Swift -target armv7-apple-ios6.0 -current-swift-runtime "$CHECK/generic.swift"
+          FLOOR="$CHECK/floor"
+          mkdir -p "$FLOOR/system" "$FLOOR/application"
+          printf '%s\n' '@available(iOS 10, *)' 'public func sdkApi() {}' > "$FLOOR/system/Sdk.swift"
+          printf '%s\n' '@available(iOS 13, *)' 'public func displayApi() {}' '@available(iOS 16, *)' 'public func newerApi() {}' > "$FLOOR/application/Display.swift"
+          printf '%s\n' 'import Display' '@available(iOS 13, *)' 'func localApi() {}' 'func use() { displayApi(); localApi() }' > "$FLOOR/local.swift"
+          printf '%s\n' 'import Sdk' 'func use() { sdkApi() }' > "$FLOOR/sdk.swift"
+          printf '%s\n' 'import Display' 'func use() { newerApi() }' > "$FLOOR/newer.swift"
+          printf '%s\n' 'import Display' 'func use() { displayApi() }' > "$FLOOR/plain.swift"
+          TRANSCRIPT="$FLOOR/transcript.txt"
+          "$FRONTEND" -frontend -parse-stdlib -target armv7-apple-ios6.0 -emit-module -module-name Sdk \
+            -emit-module-path "$FLOOR/system/Sdk.swiftmodule" "$FLOOR/system/Sdk.swift" > "$TRANSCRIPT" 2>&1 || { echo "the system module Sdk did not emit"; cat "$TRANSCRIPT"; exit 1; }
+          "$FRONTEND" -frontend -parse-stdlib -target armv7-apple-ios6.0 -emit-module -module-name Display \
+            -emit-module-path "$FLOOR/application/Display.swiftmodule" "$FLOOR/application/Display.swift" > "$TRANSCRIPT" 2>&1 || { echo "the application module Display did not emit"; cat "$TRANSCRIPT"; exit 1; }
+          client() {
+            "$FRONTEND" -frontend -parse-stdlib -target armv7-apple-ios6.0 -typecheck -module-name Client \
+              -I "$FLOOR/application" -Isystem "$FLOOR/system" "$@" > "$TRANSCRIPT" 2>&1
+          }
+          client -application-availability-floor 15 "$FLOOR/local.swift" || { echo "a reference to a declaration of a non-system module at iOS 13 must typecheck at iOS 6.0 with floor 15"; cat "$TRANSCRIPT"; exit 1; }
+          if client -application-availability-floor 15 "$FLOOR/sdk.swift"; then echo "the floor must not relax a system declaration"; exit 1; fi
+          grep -qF "only available in iOS 10" "$TRANSCRIPT" || { echo "the SDK refusal does not say iOS 10"; cat "$TRANSCRIPT"; exit 1; }
+          if client -application-availability-floor 15 "$FLOOR/newer.swift"; then echo "the floor is a floor: a declaration at iOS 16 must still be refused with floor 15"; exit 1; fi
+          grep -qF "only available in iOS 16" "$TRANSCRIPT" || { echo "the floor refusal does not say iOS 16"; cat "$TRANSCRIPT"; exit 1; }
+          if client "$FLOOR/plain.swift"; then echo "without the floor a declaration at iOS 13 must still be refused at iOS 6.0"; exit 1; fi
+          grep -qF "only available in iOS 13" "$TRANSCRIPT" || { echo "the plain refusal does not say iOS 13"; cat "$TRANSCRIPT"; exit 1; }
+          rm -rf "$CHECK"
+
+      - name: Archive
+        run: |
+          tar -C "$PREFIX" -cJf "$RUNNER_TEMP/$NAME.tar.xz" .
+          (cd "$RUNNER_TEMP" && shasum -a 256 "$NAME.tar.xz" > "$NAME.tar.xz.sha256")
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$NAME" "$RUNNER_TEMP/$NAME.tar.xz" "$RUNNER_TEMP/$NAME.tar.xz.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NAME" \
+            --notes "The Swift compiler of ${GITHUB_REF_NAME#patched/} with the commits of $GITHUB_REF_NAME, built with the LLVM and clang of the release's pins for macOS arm64: the driver, the compiler and the sources the runtime is built from."
