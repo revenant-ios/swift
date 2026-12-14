@@ -246,7 +246,10 @@ extension Dictionary : _ObjectiveCBridgeable {
       
       result = Dictionary(_unsafeUninitializedCapacity: numElems,
         allowingDuplicates: handleDuplicates) { keys, vals in
-        
+
+        // An empty dictionary has no storage to bridge into: the standard library hands over buffers with no base address.
+        guard numElems > 0 else { return 0 }
+
         let objectKeys = UnsafeMutableRawPointer(mutating:
           keys.baseAddress!).assumingMemoryBound(to: AnyObject.self)
         let objectVals = UnsafeMutableRawPointer(mutating:
@@ -301,7 +304,10 @@ extension Dictionary : _ObjectiveCBridgeable {
     
     let tmpResult = Dictionary(_unsafeUninitializedCapacity: numElems,
       allowingDuplicates: handleDuplicates) { keys, vals in
-      
+
+      // An empty dictionary has no storage to bridge into: the standard library hands over buffers with no base address.
+      guard numElems > 0 else { return 0 }
+
       let objectKeys = UnsafeMutableRawPointer(mutating:
         keys.baseAddress!).assumingMemoryBound(to: AnyObject.self)
       let objectVals = UnsafeMutableRawPointer(mutating:
