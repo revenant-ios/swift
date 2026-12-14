@@ -1881,6 +1881,7 @@ public struct Data : ReferenceConvertible, Equatable, Hashable, RandomAccessColl
     // A standard or custom deallocator for `Data`.
     ///
     /// When creating a `Data` with the no-copy initializer, you may specify a `Data.Deallocator` to customize the behavior of how the backing store is deallocated.
+    @nonexhaustive
     public enum Deallocator {
         /// Use a virtual memory deallocator.
 #if !DEPLOYMENT_RUNTIME_SWIFT

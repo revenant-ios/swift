@@ -14,6 +14,7 @@
 
 @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
 extension URLSessionWebSocketTask {
+    @nonexhaustive
     public enum Message {
         case data(Data)
         case string(String)

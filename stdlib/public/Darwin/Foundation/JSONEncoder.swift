@@ -87,6 +87,7 @@ open class JSONEncoder {
     }
 
     /// The strategy to use for encoding `Date` values.
+    @nonexhaustive
     public enum DateEncodingStrategy {
         /// Defer to `Date` for choosing an encoding. This is the default strategy.
         case deferredToDate
@@ -111,6 +112,7 @@ open class JSONEncoder {
     }
 
     /// The strategy to use for encoding `Data` values.
+    @nonexhaustive
     public enum DataEncodingStrategy {
         /// Defer to `Data` for choosing an encoding.
         case deferredToData
@@ -125,6 +127,7 @@ open class JSONEncoder {
     }
 
     /// The strategy to use for non-JSON-conforming floating-point values (IEEE 754 infinity and NaN).
+    @nonexhaustive
     public enum NonConformingFloatEncodingStrategy {
         /// Throw upon encountering non-conforming values. This is the default strategy.
         case `throw`
@@ -134,6 +137,7 @@ open class JSONEncoder {
     }
 
     /// The strategy to use for automatically changing the value of keys before encoding.
+    @nonexhaustive
     public enum KeyEncodingStrategy {
         /// Use the keys specified by each type. This is the default strategy.
         case useDefaultKeys
@@ -1045,6 +1049,7 @@ open class JSONDecoder {
     // MARK: Options
 
     /// The strategy to use for decoding `Date` values.
+    @nonexhaustive
     public enum DateDecodingStrategy {
         /// Defer to `Date` for decoding. This is the default strategy.
         case deferredToDate
@@ -1067,6 +1072,7 @@ open class JSONDecoder {
     }
 
     /// The strategy to use for decoding `Data` values.
+    @nonexhaustive
     public enum DataDecodingStrategy {
         /// Defer to `Data` for decoding.
         case deferredToData
@@ -1079,6 +1085,7 @@ open class JSONDecoder {
     }
 
     /// The strategy to use for non-JSON-conforming floating-point values (IEEE 754 infinity and NaN).
+    @nonexhaustive
     public enum NonConformingFloatDecodingStrategy {
         /// Throw upon encountering non-conforming values. This is the default strategy.
         case `throw`
@@ -1088,6 +1095,7 @@ open class JSONDecoder {
     }
 
     /// The strategy to use for automatically changing the value of keys before decoding.
+    @nonexhaustive
     public enum KeyDecodingStrategy {
         /// Use the keys specified by each type. This is the default strategy.
         case useDefaultKeys

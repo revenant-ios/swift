@@ -1980,6 +1980,7 @@ extension URLError.Code {
 extension URLError {
   /// Reasons used by URLError to indicate why a background URLSessionTask was cancelled.
   @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+  @nonexhaustive
   public enum BackgroundTaskCancelledReason : Int {
     case userForceQuitApplication
     case backgroundUpdatesDisabled
@@ -1990,6 +1991,7 @@ extension URLError {
 extension URLError {
   /// Reasons used by URLError to indicate that a URLSessionTask failed because of unsatisfiable network constraints.
   @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+  @nonexhaustive
   public enum NetworkUnavailableReason : Int {
     case cellular
     case expensive

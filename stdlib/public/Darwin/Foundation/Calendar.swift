@@ -23,6 +23,7 @@ public struct Calendar : Hashable, Equatable, ReferenceConvertible, _MutableBoxi
     internal var _handle: _MutableHandle<NSCalendar>
 
     /// Calendar supports many different kinds of calendars. Each is identified by an identifier here.
+    @nonexhaustive
     public enum Identifier {
         /// The common calendar in Europe, the Western Hemisphere, and elsewhere.
         case gregorian
@@ -56,6 +57,7 @@ public struct Calendar : Hashable, Equatable, ReferenceConvertible, _MutableBoxi
     /// Several `Calendar` APIs use either a single unit or a set of units as input to a search algorithm.
     ///
     /// - seealso: `DateComponents`
+    @nonexhaustive
     public enum Component {
         case era
         case year
@@ -756,6 +758,7 @@ public struct Calendar : Hashable, Equatable, ReferenceConvertible, _MutableBoxi
     // MARK: Searching
     
     /// The direction in time to search.
+    @nonexhaustive
     public enum SearchDirection {
         /// Search for a date later in time than the start date.
         case forward
@@ -765,6 +768,7 @@ public struct Calendar : Hashable, Equatable, ReferenceConvertible, _MutableBoxi
     }
     
     /// Determines which result to use when a time is repeated on a day in a calendar (for example, during a daylight saving transition when the times between 2:00am and 3:00am may happen twice).
+    @nonexhaustive
     public enum RepeatedTimePolicy {
         /// If there are two or more matching times (all the components are the same, including isLeapMonth) before the end of the next instance of the next higher component to the highest specified component, then the algorithm will return the first occurrence.
         case first
@@ -774,6 +778,7 @@ public struct Calendar : Hashable, Equatable, ReferenceConvertible, _MutableBoxi
     }
     
     /// A hint to the search algorithm to control the method used for searching for dates.
+    @nonexhaustive
     public enum MatchingPolicy {
         /// If there is no matching time before the end of the next instance of the next higher component to the highest specified component in the `DateComponents` argument, the algorithm will return the next existing time which exists.
         ///
