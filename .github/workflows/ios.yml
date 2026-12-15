@@ -185,14 +185,16 @@ jobs:
           ln -s swift-driver "$PREFIX/bin/swift"
           rm -rf "$PREFIX/share/swift-source" "$PREFIX/share/swift-experimental-string-processing"
           SOURCE="$PREFIX/share/swift-source"
-          mkdir -p "$SOURCE"
-          for kept in Runtimes include lib/Demangling lib/Threading stdlib cmake utils LICENSE.txt; do
+          for kept in Runtimes include lib/Demangling lib/Threading stdlib/public cmake LICENSE.txt utils/gyb utils/gyb.py utils/GYBUnicodeDataUtils.py utils/SwiftIntTypes.py utils/SwiftFloatingPointTypes.py utils/availability-macros.def; do
             mkdir -p "$(dirname "$SOURCE/$kept")"
             cp -RP "$TREE/swift/$kept" "$SOURCE/$kept"
           done
-          mkdir -p "$PREFIX/share/swift-experimental-string-processing"
-          cp -RP "$TREE/swift-experimental-string-processing/Sources" "$PREFIX/share/swift-experimental-string-processing/Sources"
-          cp -P "$TREE/swift-experimental-string-processing/LICENSE.txt" "$PREFIX/share/swift-experimental-string-processing/LICENSE.txt"
+          STRING="$PREFIX/share/swift-experimental-string-processing"
+          mkdir -p "$STRING/Sources"
+          for kept in _RegexParser _StringProcessing _CUnicode RegexBuilder; do
+            cp -RP "$TREE/swift-experimental-string-processing/Sources/$kept" "$STRING/Sources/$kept"
+          done
+          cp -P "$TREE/swift-experimental-string-processing/LICENSE.txt" "$STRING/LICENSE.txt"
           mkdir -p "$PREFIX/licenses"
           cp -P "$TREE/swift/LICENSE.txt" "$PREFIX/licenses/LICENSE.txt"
 
@@ -211,30 +213,21 @@ jobs:
             echo "the frontend must refuse a feature of this Swift release at iOS 6.0 without -current-swift-runtime"; exit 1
           fi
           "$FRONTEND" -frontend -typecheck -parse-stdlib -module-name Swift -target armv7-apple-ios6.0 -current-swift-runtime "$CHECK/generic.swift"
-          FLOOR="$CHECK/floor"
-          mkdir -p "$FLOOR/system" "$FLOOR/application"
-          printf '%s\n' '@available(iOS 10, *)' 'public func sdkApi() {}' > "$FLOOR/system/Sdk.swift"
-          printf '%s\n' '@available(iOS 13, *)' 'public func displayApi() {}' '@available(iOS 16, *)' 'public func newerApi() {}' > "$FLOOR/application/Display.swift"
-          printf '%s\n' 'import Display' '@available(iOS 13, *)' 'func localApi() {}' 'func use() { displayApi(); localApi() }' > "$FLOOR/local.swift"
-          printf '%s\n' 'import Sdk' 'func use() { sdkApi() }' > "$FLOOR/sdk.swift"
-          printf '%s\n' 'import Display' 'func use() { newerApi() }' > "$FLOOR/newer.swift"
-          printf '%s\n' 'import Display' 'func use() { displayApi() }' > "$FLOOR/plain.swift"
-          TRANSCRIPT="$FLOOR/transcript.txt"
-          "$FRONTEND" -frontend -parse-stdlib -target armv7-apple-ios6.0 -emit-module -module-name Sdk \
-            -emit-module-path "$FLOOR/system/Sdk.swiftmodule" "$FLOOR/system/Sdk.swift" > "$TRANSCRIPT" 2>&1 || { echo "the system module Sdk did not emit"; cat "$TRANSCRIPT"; exit 1; }
-          "$FRONTEND" -frontend -parse-stdlib -target armv7-apple-ios6.0 -emit-module -module-name Display \
-            -emit-module-path "$FLOOR/application/Display.swiftmodule" "$FLOOR/application/Display.swift" > "$TRANSCRIPT" 2>&1 || { echo "the application module Display did not emit"; cat "$TRANSCRIPT"; exit 1; }
+          AVAILABILITY="$CHECK/availability"
+          mkdir -p "$AVAILABILITY"
+          SWIFTC="$PREFIX/bin/swiftc"
+          TRANSCRIPT="$AVAILABILITY/transcript.txt"
+          printf '%s\n' '@available(iOS 13, *)' 'public func displayApi() {}' '@available(iOS 17, *)' 'public func newerApi() {}' > "$AVAILABILITY/Display.swift"
+          printf '%s\n' 'import Display' 'func use() { displayApi(); newerApi() }' > "$AVAILABILITY/client.swift"
+          "$SWIFTC" -parse-stdlib -target armv7-apple-ios6.0 -emit-module -module-name Display \
+            -emit-module-path "$AVAILABILITY/Display.swiftmodule" "$AVAILABILITY/Display.swift" > "$TRANSCRIPT" 2>&1 || { echo "the module Display did not emit"; cat "$TRANSCRIPT"; exit 1; }
           client() {
-            "$FRONTEND" -frontend -parse-stdlib -target armv7-apple-ios6.0 -typecheck -module-name Client \
-              -I "$FLOOR/application" -Isystem "$FLOOR/system" "$@" > "$TRANSCRIPT" 2>&1
+            "$SWIFTC" -parse-stdlib -target armv7-apple-ios6.0 -typecheck -module-name Client -I "$AVAILABILITY" "$@" > "$TRANSCRIPT" 2>&1
           }
-          client -application-availability-floor 15 "$FLOOR/local.swift" || { echo "a reference to a declaration of a non-system module at iOS 13 must typecheck at iOS 6.0 with floor 15"; cat "$TRANSCRIPT"; exit 1; }
-          if client -application-availability-floor 15 "$FLOOR/sdk.swift"; then echo "the floor must not relax a system declaration"; exit 1; fi
-          grep -qF "only available in iOS 10" "$TRANSCRIPT" || { echo "the SDK refusal does not say iOS 10"; cat "$TRANSCRIPT"; exit 1; }
-          if client -application-availability-floor 15 "$FLOOR/newer.swift"; then echo "the floor is a floor: a declaration at iOS 16 must still be refused with floor 15"; exit 1; fi
-          grep -qF "only available in iOS 16" "$TRANSCRIPT" || { echo "the floor refusal does not say iOS 16"; cat "$TRANSCRIPT"; exit 1; }
-          if client "$FLOOR/plain.swift"; then echo "without the floor a declaration at iOS 13 must still be refused at iOS 6.0"; exit 1; fi
-          grep -qF "only available in iOS 13" "$TRANSCRIPT" || { echo "the plain refusal does not say iOS 13"; cat "$TRANSCRIPT"; exit 1; }
+          if client "$AVAILABILITY/client.swift"; then echo "without -availability-target-version the iOS 13 and iOS 17 declarations must be refused at iOS 6.0"; exit 1; fi
+          grep -qF "only available in iOS 13" "$TRANSCRIPT" || { echo "the refusal does not say iOS 13"; cat "$TRANSCRIPT"; exit 1; }
+          grep -qF "only available in iOS 17" "$TRANSCRIPT" || { echo "the refusal does not say iOS 17"; cat "$TRANSCRIPT"; exit 1; }
+          client -availability-target-version 17.0 "$AVAILABILITY/client.swift" || { echo "the iOS 13 and iOS 17 declarations must typecheck at iOS 6.0 with availability 17.0"; cat "$TRANSCRIPT"; exit 1; }
           rm -rf "$CHECK"
 
       - name: Paths
