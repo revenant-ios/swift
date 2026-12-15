@@ -185,7 +185,7 @@ jobs:
           ln -s swift-driver "$PREFIX/bin/swift"
           rm -rf "$PREFIX/share/swift-source" "$PREFIX/share/swift-experimental-string-processing"
           SOURCE="$PREFIX/share/swift-source"
-          for kept in Runtimes include lib/Demangling lib/Threading stdlib/public cmake LICENSE.txt utils/gyb utils/gyb.py utils/GYBUnicodeDataUtils.py utils/SwiftIntTypes.py utils/SwiftFloatingPointTypes.py utils/availability-macros.def; do
+          for kept in Runtimes include lib/Demangling lib/Threading stdlib/public stdlib/toolchain/legacy_layouts cmake LICENSE.txt utils/gyb utils/gyb.py utils/GYBUnicodeDataUtils.py utils/SwiftIntTypes.py utils/SwiftFloatingPointTypes.py utils/availability-macros.def; do
             mkdir -p "$(dirname "$SOURCE/$kept")"
             cp -RP "$TREE/swift/$kept" "$SOURCE/$kept"
           done
