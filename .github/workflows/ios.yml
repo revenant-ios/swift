@@ -237,7 +237,7 @@ jobs:
 
       - name: Archive
         run: |
-          tar -C "$PREFIX" -cJf "$RUNNER_TEMP/$NAME.tar.xz" .
+          tar -C "$PREFIX" --uid 0 --gid 0 --uname "" --gname "" -cJf "$RUNNER_TEMP/$NAME.tar.xz" .
           (cd "$RUNNER_TEMP" && shasum -a 256 "$NAME.tar.xz" > "$NAME.tar.xz.sha256")
 
       - name: Release
