@@ -195,6 +195,8 @@ jobs:
             cp -RP "$TREE/swift-experimental-string-processing/Sources/$kept" "$STRING/Sources/$kept"
           done
           cp -P "$TREE/swift-experimental-string-processing/LICENSE.txt" "$STRING/LICENSE.txt"
+          mkdir -p "$PREFIX/lib/swift/iphoneos"
+          cp "$TREE/swift/stdlib/toolchain/legacy_layouts/iphoneos/"layouts-*.yaml "$PREFIX/lib/swift/iphoneos/"
           mkdir -p "$PREFIX/licenses"
           cp -P "$TREE/swift/LICENSE.txt" "$PREFIX/licenses/LICENSE.txt"
 
@@ -217,6 +219,8 @@ jobs:
           mkdir -p "$AVAILABILITY"
           SWIFTC="$PREFIX/bin/swiftc"
           TRANSCRIPT="$AVAILABILITY/transcript.txt"
+          printf '%s\n' 'public func armv7Entry() {}' > "$AVAILABILITY/Armv7.swift"
+          "$SWIFTC" -parse-stdlib -target armv7-apple-ios6.0 -availability-target-version 17.0 -emit-object -module-name Armv7 -o "$AVAILABILITY/Armv7.o" "$AVAILABILITY/Armv7.swift" > "$TRANSCRIPT" 2>&1 || { echo "the frontend must compile for armv7 at iOS 6.0 with the release's legacy type layouts"; cat "$TRANSCRIPT"; exit 1; }
           printf '%s\n' '@available(iOS 13, *)' 'public func displayApi() {}' '@available(iOS 17, *)' 'public func newerApi() {}' > "$AVAILABILITY/Display.swift"
           printf '%s\n' 'import Display' 'func use() { displayApi(); newerApi() }' > "$AVAILABILITY/client.swift"
           "$SWIFTC" -parse-stdlib -target armv7-apple-ios6.0 -emit-module -module-name Display \
