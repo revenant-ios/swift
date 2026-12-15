@@ -1736,9 +1736,15 @@ static bool ParseLangArgs(LangOptions &Opts, ArgList &Args,
     return std::nullopt;
   };
 
+  if (auto vers = parseVersionArg(OPT_availability_target_version))
+    Opts.AvailabilityTargetVersion = *vers;
+
   if (auto vers = parseVersionArg(OPT_min_inlining_target_version))
     // FIXME: Should we diagnose if it's below the default?
     Opts.MinimumInliningTargetVersion = *vers;
+  else if (Opts.AvailabilityTargetVersion &&
+           Opts.LibraryLevel != LibraryLevel::API)
+    Opts.MinimumInliningTargetVersion = *Opts.AvailabilityTargetVersion;
 
   if (auto vers = parseVersionArg(OPT_min_runtime_version))
     Opts.RuntimeVersion = version::Version(*vers);
@@ -1748,9 +1754,6 @@ static bool ParseLangArgs(LangOptions &Opts, ArgList &Args,
 
   if (auto vers = parseVersionArg(OPT_target_variant_sdk_version))
     Opts.VariantSDKVersion = *vers;
-
-  if (auto vers = parseVersionArg(OPT_availability_target_version))
-    Opts.AvailabilityTargetVersion = *vers;
 
   if (auto vers = parseVersionArg(OPT_application_availability_floor))
     Opts.ApplicationAvailabilityFloor = *vers;
