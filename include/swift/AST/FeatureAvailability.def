@@ -29,6 +29,15 @@
 #define FEATURE(N, V)
 #endif
 
+/// OBJC_RUNTIME_FEATURE(N, V)
+///   A feature of the Objective-C runtime that the target OS ships with the
+///   Swift version V. A program that brings its own Swift runtime still runs on
+///   the Objective-C runtime of the system, so -current-swift-runtime does not
+///   make such a feature available.
+#ifndef OBJC_RUNTIME_FEATURE
+#define OBJC_RUNTIME_FEATURE(N, V) FEATURE(N, V)
+#endif
+
 /// FUTURE
 ///
 /// The version to use for future support.
@@ -36,11 +45,11 @@
 #define FUTURE (99, 99)
 #endif
 
-FEATURE(ObjCMetadataUpdateCallback,                     (5, 0))
-FEATURE(ObjCGetClassHook,                               (5, 0))
+OBJC_RUNTIME_FEATURE(ObjCMetadataUpdateCallback,        (5, 0))
+OBJC_RUNTIME_FEATURE(ObjCGetClassHook,                  (5, 0))
 
 FEATURE(OpaqueType,                                     (5, 1))
-FEATURE(ObjCClassStubs,                                 (5, 1))
+OBJC_RUNTIME_FEATURE(ObjCClassStubs,                    (5, 1))
 FEATURE(BackDeployedConcurrency,                        (5, 1))
 
 FEATURE(TypesInAbstractMetadataState,                   (5, 2))
@@ -92,5 +101,6 @@ FEATURE(ClearSensitive,                                 FUTURE)
 FEATURE(UpdatePureObjCClassMetadata,                    FUTURE)
 // TODO: CoroutineAccessors: Change to correct version number.
 FEATURE(CoroutineAccessors,                             FUTURE)
+#undef OBJC_RUNTIME_FEATURE
 #undef FEATURE
 #undef FUTURE

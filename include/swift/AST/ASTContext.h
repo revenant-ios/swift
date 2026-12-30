@@ -927,6 +927,11 @@ public:
   /// of the Swift compiler for the target platform.
   AvailabilityRange getSwiftAvailability(unsigned major, unsigned minor) const;
 
+  /// Get the availability of the target OS that ships the specified version of
+  /// Swift, whatever Swift runtime the program brings.
+  AvailabilityRange getSystemSwiftAvailability(unsigned major,
+                                               unsigned minor) const;
+
   // For each feature defined in FeatureAvailability, define two functions;
   // the latter, with the suffix RuntimeAvailability, is for use with
   // AvailabilityRange::forRuntimeTarget(), and only looks at the Swift
@@ -936,6 +941,15 @@ public:
     if (LangOpts.hasFeature(Feature::Embedded))                                \
       return AvailabilityRange::alwaysAvailable();                             \
     return getSwiftAvailability V;                                             \
+  }                                                                            \
+  inline AvailabilityRange get##N##RuntimeAvailability() const {               \
+    return AvailabilityRange(VersionRange::allGTE(llvm::VersionTuple V));      \
+  }
+#define OBJC_RUNTIME_FEATURE(N, V)                                             \
+  inline AvailabilityRange get##N##Availability() const {                      \
+    if (LangOpts.hasFeature(Feature::Embedded))                                \
+      return AvailabilityRange::alwaysAvailable();                             \
+    return getSystemSwiftAvailability V;                                       \
   }                                                                            \
   inline AvailabilityRange get##N##RuntimeAvailability() const {               \
     return AvailabilityRange(VersionRange::allGTE(llvm::VersionTuple V));      \
