@@ -83,7 +83,7 @@ jobs:
             rm -rf "$RUNNER_TEMP/download/$1"
           }
           fetch swift https://github.com/revenant-ios/swift/archive/e297bba0d686479434db4f9c7347e089da19a402.tar.gz e883e75c924dfcf513910d8955f3c80f9028044104e835a3512ad66d9b692c1e
-          fetch llvm-project https://github.com/revenant-ios/llvm-project/archive/c990299a0f05615f4e04e74ec2f21987d2e499ad.tar.gz cb93ea0f9f13320274f4a81db6a5b4ddb4530962a1fd7b5f7277c33021dbf54f
+          fetch llvm-project https://github.com/revenant-ios/llvm-project/archive/a9b3b5223a3eaba1a33f93dd0455fef91f864e44.tar.gz ea424f967e05a76d872f13be4cd0eba2cd246d3c891f4b937ddaad7ecbb1ef0c
           fetch cmark https://github.com/swiftlang/swift-cmark/archive/924936d0427cb25a61169739a7660230bffa6ea6.tar.gz 1c51659bd47c34df1c8976f893adc43ba039a98f6eac4fa95d53d1e08ba6072a
           fetch swift-syntax https://github.com/swiftlang/swift-syntax/archive/050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf.tar.gz 2112986ef9432364bc75f400e501138eadb3719cb43d15fb861c67d8286f0ad6
           fetch swift-experimental-string-processing https://github.com/swiftlang/swift-experimental-string-processing/archive/bf9cd9a0cfb0481f0825509aeb81ff3135bac250.tar.gz 5579ce5ca464037f2d3247ea52228693ea853892b18f3157402afe904270a7fe
